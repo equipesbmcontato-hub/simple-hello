@@ -42,10 +42,18 @@ function AdminPage() {
     const tokenHash = params.get("token_hash");
     const type = params.get("type");
     const saved = localStorage.getItem("site_admin_access_token");
+    const fragment = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+    const fragmentToken = fragment.get("access_token");
     let active = true;
     async function init() {
       try {
-        if (tokenHash && type === "magiclink") {
+        if (fragmentToken) {
+          const response = await fetch(`${SUPABASE_URL}/auth/v1/user`, { headers: supabaseHeaders(fragmentToken) });
+          const user = await response.json();
+          if (!response.ok || user.email?.toLowerCase() !== ADMIN_EMAIL) throw new Error("Conta não autorizada.");
+          if (active) await loadAdmin(fragmentToken);
+          window.history.replaceState({}, "", "/admin");
+        } else if (tokenHash && type === "magiclink") {
           setStatus("Validando seu link de acesso...");
           const response = await fetch(`${SUPABASE_URL}/auth/v1/verify`, {
             method:"POST", headers:supabaseHeaders(),
