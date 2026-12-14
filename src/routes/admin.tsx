@@ -5,8 +5,8 @@ import { ADMIN_EMAIL, MEDIA_BUCKET, SUPABASE_URL, supabaseHeaders } from "../lib
 export const Route = createFileRoute("/admin")({ component: AdminPage });
 
 type Card = { id: string; title: string; image_path: string | null; image_url: string | null; alt_text: string; sort_order: number; is_active: boolean };
-type VisitorChoice = { id:number; first_name:string; last_name:string; card_id:string; created_at:string };
-type Settings = { display_name: string; handle: string; following_count: string; followers_count: string; likes_count: string; profile_image_path: string | null; tiktok_profile_url: string };
+type VisitorChoice = { id:number; first_name:string; last_name:string; card_id:string; created_at:string; status:"pending"|"approved"; request_key:string; approved_at:string|null };
+type Settings = { display_name: string; handle: string; following_count: string; followers_count: string; likes_count: string; profile_image_path: string | null; tiktok_profile_url: string; checkout_url: string };
 
 function AdminPage() {
   const [token, setToken] = useState("");
@@ -15,7 +15,7 @@ function AdminPage() {
   const [logged, setLogged] = useState(false);
   const [cards, setCards] = useState<Card[]>([]);
   const [visitors, setVisitors] = useState<VisitorChoice[]>([]);
-  const [settings, setSettings] = useState<Settings>({ display_name:"Giovana Liiz", handle:"@giovanaliiz", following_count:"246", followers_count:"208 mil", likes_count:"1,6 mi", profile_image_path:null, tiktok_profile_url:"" });
+  const [settings, setSettings] = useState<Settings>({ display_name:"Giovana Liiz", handle:"@giovanaliiz", following_count:"246", followers_count:"208 mil", likes_count:"1,6 mi", profile_image_path:null, tiktok_profile_url:"", checkout_url:"" });
   const [busy, setBusy] = useState(false);
 
   async function api(path: string, init: RequestInit = {}) {
@@ -34,7 +34,7 @@ function AdminPage() {
     const cardRows = await fetch(`${SUPABASE_URL}/rest/v1/site_cards?select=*&order=sort_order.asc`, { headers: supabaseHeaders(accessToken) });
     if (!cardRows.ok) throw new Error("Não foi possível carregar os cards.");
     setCards(await cardRows.json());
-    const visitorRows = await fetch(`${SUPABASE_URL}/rest/v1/visitor_choices?select=id,first_name,last_name,card_id,created_at&order=created_at.desc&limit=100`, { headers: supabaseHeaders(accessToken) });
+    const visitorRows = await fetch(`${SUPABASE_URL}/rest/v1/visitor_choices?select=id,first_name,last_name,card_id,created_at,status,request_key,approved_at&order=created_at.desc&limit=100`, { headers: supabaseHeaders(accessToken) });
     if (!visitorRows.ok) throw new Error("Não foi possível carregar as escolhas recebidas.");
     setVisitors(await visitorRows.json());
     localStorage.setItem("site_admin_access_token", accessToken);
@@ -79,6 +79,23 @@ function AdminPage() {
       await loadAdmin(data.access_token);
     } catch(error) { setStatus(error instanceof Error ? error.message : "Falha ao entrar."); }
     finally { setBusy(false); }
+  }
+
+  async function approveVisitor(item: VisitorChoice) {
+    setBusy(true);
+    try {
+      await api(`visitor_choices?id=eq.${item.id}`, {
+        method: "PATCH",
+        headers: { Prefer: "return=minimal" },
+        body: JSON.stringify({ status: "approved", approved_at: new Date().toISOString() }),
+      });
+      setVisitors(rows => rows.map(row => row.id === item.id ? { ...row, status: "approved", approved_at: new Date().toISOString() } : row));
+      setStatus(`Foto liberada para ${item.first_name} ${item.last_name}.`);
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : "Não foi possível liberar a foto.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function saveSettings(event: React.FormEvent) {
@@ -150,6 +167,10 @@ function AdminPage() {
               <h2 className="text-xl font-semibold">Perfil e informações</h2>
               <label className="mt-4 block text-sm text-white/65">Link do perfil do TikTok (botão Mensagem)<input type="url" value={settings.tiktok_profile_url || ""} onChange={e=>setSettings(s=>({...s,tiktok_profile_url:e.target.value}))} placeholder="https://www.tiktok.com/@seuperfil" className="mt-2 w-full rounded-xl border border-white/15 bg-black px-3 py-3 text-white outline-none focus:border-cyan-400"/></label>
               <p className="mt-2 text-xs text-white/40">Ao tocar em Mensagem, a pessoa será direcionada para esse perfil no TikTok.</p>
+              <label className="mt-4 block text-sm text-white/65">Link externo de pagamento / checkout
+                <input type="url" value={settings.checkout_url || ""} onChange={e=>setSettings(s=>({...s,checkout_url:e.target.value}))} placeholder="https://..." className="mt-2 w-full rounded-xl border border-white/15 bg-black px-3 py-3 text-white outline-none focus:border-cyan-400"/>
+              </label>
+              <p className="mt-2 text-xs text-white/40">Depois de salvar, esse endereço será aberto quando a pessoa tocar em “Continuar para pagamento”.</p>
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
                 {([["display_name","Nome do perfil"],["handle","Usuário"],["following_count","Seguindo"],["followers_count","Seguidores"],["likes_count","Curtidas"]] as const).map(([key,label])=><label key={key} className="text-sm text-white/65">{label}<input value={settings[key]} onChange={e=>setSettings(s=>({...s,[key]:e.target.value}))} className="mt-2 w-full rounded-xl border border-white/15 bg-black px-3 py-3 text-white outline-none focus:border-cyan-400"/></label>)}
               </div>
@@ -171,11 +192,11 @@ function AdminPage() {
             </section>
             <section className="rounded-2xl border border-white/10 bg-white/[.035] p-5">
               <h2 className="text-xl font-semibold">Escolhas recebidas</h2>
-              <p className="mt-1 text-sm text-white/50">Últimas 100 escolhas registradas pelos visitantes.</p>
+              <p className="mt-1 text-sm text-white/50">Últimas 100 solicitações. Confira nome e sobrenome e libere manualmente após confirmar o pagamento.</p>
               <div className="mt-4 overflow-x-auto">
                 <table className="w-full min-w-[520px] text-left text-sm">
-                  <thead className="text-white/45"><tr><th className="pb-3">Nome</th><th className="pb-3">Opção</th><th className="pb-3">Data</th></tr></thead>
-                  <tbody>{visitors.map(item=><tr key={item.id} className="border-t border-white/10"><td className="py-3">{item.first_name} {item.last_name}</td><td className="py-3">{item.card_id}</td><td className="py-3 text-white/55">{new Date(item.created_at).toLocaleString("pt-BR")}</td></tr>)}</tbody>
+                  <thead className="text-white/45"><tr><th className="pb-3">Nome completo</th><th className="pb-3">Foto</th><th className="pb-3">Data</th><th className="pb-3">Status / ação</th></tr></thead>
+                  <tbody>{visitors.map(item=><tr key={item.id} className="border-t border-white/10"><td className="py-3 font-medium">{item.first_name} {item.last_name}</td><td className="py-3">{item.card_id}</td><td className="py-3 text-white/55">{new Date(item.created_at).toLocaleString("pt-BR")}</td><td className="py-3">{item.status === "approved" ? <span className="font-semibold text-emerald-300">Liberada</span> : <button type="button" disabled={busy} onClick={()=>void approveVisitor(item)} className="rounded-full bg-emerald-400 px-3 py-2 text-xs font-bold text-black disabled:opacity-50">Liberar foto</button>}</td></tr>)}</tbody>
                 </table>
                 {visitors.length===0&&<p className="py-5 text-sm text-white/45">Ainda não há escolhas registradas.</p>}
               </div>
