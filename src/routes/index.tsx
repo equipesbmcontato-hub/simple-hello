@@ -12,12 +12,7 @@ const CHECKOUT_URL = "";
 type Step = "gallery" | "loading" | "name" | "preview" | "unlock";
 
 function Index() {
-  const [choices, setChoices] = useState([
-    { id: "B", title: "B", image: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=900&auto=format&fit=crop&q=85", alt: "Foto ilustrativa da opção B" },
-    { id: "BCT", title: "BCT", image: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=900&auto=format&fit=crop&q=85", alt: "Foto ilustrativa da opção BCT" },
-    { id: "PTIN", title: "PTIN", image: "https://images.unsplash.com/photo-1529139574466-a303027c1d8b?w=900&auto=format&fit=crop&q=85", alt: "Foto ilustrativa da opção PTIN" },
-    { id: "Tudo", title: "Tudo", image: "https://images.unsplash.com/photo-1526510747491-58f928ec870f?w=900&auto=format&fit=crop&q=85", alt: "Foto ilustrativa da opção Tudo" },
-  ]);
+  const [choices, setChoices] = useState<Array<{ id: string; title: string; image: string; alt: string }>>([]);
   const [profile, setProfile] = useState({ display_name: "Giovana Liiz", handle: "@giovanaliiz", following_count: "246", followers_count: "208 mil", likes_count: "1,6 mi", profile_image_path: null as string | null });
   const [selected, setSelected] = useState<string | null>(null);
   const [step, setStep] = useState<Step>("gallery");
@@ -40,7 +35,7 @@ function Index() {
         }
         if (cardsResponse.ok) {
           const rows = await cardsResponse.json();
-          if (active && rows.length) setChoices(rows.map((card: any) => ({
+          if (active) setChoices(rows.map((card: any) => ({
             id: card.id, title: card.title,
             image: card.image_path ? SUPABASE_URL + "/storage/v1/object/public/site-media/" + card.image_path : (card.image_url || ""),
             alt: card.alt_text || card.title,
@@ -112,7 +107,7 @@ function Index() {
             </div>
             <div className="relative mr-1 shrink-0 rounded-full bg-gradient-to-br from-sky-400 via-cyan-400 to-teal-300 p-[3px] sm:mr-2 sm:p-[4px]">
               <div className="rounded-full bg-black p-[3px] sm:p-[4px]">
-                <img src={profile.profile_image_path ? SUPABASE_URL + "/storage/v1/object/public/site-media/" + profile.profile_image_path : "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300&h=300&fit=crop&crop=faces&auto=format&q=85"} alt="Foto de perfil de Giovana Liiz" className="h-[88px] w-[88px] rounded-full object-cover sm:h-44 sm:w-44" />
+                {profile.profile_image_path ? <img src={SUPABASE_URL + "/storage/v1/object/public/site-media/" + profile.profile_image_path} alt="Foto de perfil" className="h-[88px] w-[88px] rounded-full object-cover sm:h-44 sm:w-44" /> : <div className="flex h-[88px] w-[88px] items-center justify-center rounded-full bg-zinc-900 text-xs text-white/35 sm:h-44 sm:w-44">Sem foto</div>}
               </div>
               <span className="absolute bottom-0 right-0 h-6 w-6 rounded-full border-[3px] border-black bg-green-500 sm:h-10 sm:w-10 sm:border-4" />
             </div>
@@ -130,7 +125,7 @@ function Index() {
             return (
               <article key={choice.id} className={`relative aspect-[4/5] overflow-hidden rounded-xl bg-zinc-900 transition ${active ? "ring-2 ring-cyan-400 ring-offset-2 ring-offset-black" : ""}`}>
                 <button type="button" onClick={() => setSelected(choice.id)} aria-pressed={active} aria-label={`Selecionar opção ${choice.id}`} className="group absolute inset-0 h-full w-full text-left outline-none focus-visible:ring-2 focus-visible:ring-cyan-300">
-                  <img src={choice.image} alt={choice.alt} className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+                  {choice.image ? <img src={choice.image} alt={choice.alt} className="h-full w-full object-cover transition duration-500 group-hover:scale-105" /> : <span className="absolute inset-0 flex items-center justify-center text-sm font-medium text-white/35">Foto ainda não cadastrada</span>}
                   <span className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/5 to-black/10" />
                   <span className="absolute bottom-3 left-3 text-lg font-bold tracking-wide text-white sm:bottom-4 sm:left-4 sm:text-2xl">{choice.title || choice.id}</span>
                   {!active && <span className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-black/45 text-white shadow-lg backdrop-blur-sm"><Hand className="h-5 w-5 animate-bounce" /></span>}
@@ -158,7 +153,7 @@ function Index() {
             <div className="relative h-[min(72dvh,780px)] w-[min(88vw,520px)] overflow-visible sm:h-[78dvh] sm:w-[min(72vw,560px)]">
               <div className="absolute -inset-[5px] rounded-[2.15rem] bg-white/[0.035] blur-md" />
               <div className="absolute inset-0 overflow-hidden rounded-[2rem] border border-white/15 bg-zinc-900 shadow-[0_25px_100px_rgba(0,0,0,0.8)]">
-                <img src={chosen.image} alt="Prévia protegida da foto selecionada" className="h-full w-full scale-105 object-cover blur-[10px] opacity-[0.22]" />
+                {chosen.image && <img src={chosen.image} alt="Prévia protegida da foto selecionada" className="h-full w-full scale-105 object-cover blur-[10px] opacity-[0.22]" />}
                 <div className="absolute inset-0 bg-black/25" />
                 {step === "loading" ? (
                   <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/15 text-center">
