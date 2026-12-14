@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Check, ChevronDown, Hand, LoaderCircle, ArrowLeft, Camera, LockKeyhole, Settings, UserPlus } from "lucide-react";
+import { Check, ChevronDown, LoaderCircle, ArrowLeft, Camera, LockKeyhole, Settings, UserPlus } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { SUPABASE_URL, supabaseHeaders } from "../lib/supabase";
 
@@ -245,7 +245,7 @@ function Index() {
                   {choice.image ? <img src={choice.image} alt={choice.alt} draggable={false} onContextMenu={(event) => event.preventDefault()} className="pointer-events-none h-full w-full select-none object-cover [-webkit-touch-callout:none] transition duration-500 group-hover:scale-105" /> : <span className="absolute inset-0 flex items-center justify-center text-sm font-medium text-white/35">Foto ainda não cadastrada</span>}
                   <span className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/5 to-black/10" />
                   <span className="absolute bottom-3 left-3 text-lg font-bold tracking-wide text-white sm:bottom-4 sm:left-4 sm:text-2xl">{choice.title || choice.id}</span>
-                  {!active && !approved && <svg viewBox="0 0 48 48" aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2 h-12 w-12 -translate-x-1/2 -translate-y-1/2 animate-[handPulse_1.25s_ease-in-out_infinite] text-white drop-shadow-[0_2px_8px_rgba(0,0,0,.75)]"><path d="M18.5 22.5V10.8a3.5 3.5 0 0 1 7 0v10.1-4.2a3.2 3.2 0 0 1 6.4 0v5.1-2.2a3 3 0 0 1 6 0v9.1c0 8-5.2 13.3-13.1 13.3h-2.1c-4.3 0-7.2-2-9.4-5.5l-5.1-8.1a3.4 3.4 0 0 1 5.7-3.7l4.6 5.2Z" fill="currentColor" fillOpacity=".88" stroke="rgba(0,0,0,.5)" strokeWidth="1.2" strokeLinejoin="round" /></svg>}
+                  {!active && !approved && <svg viewBox="0 0 48 48" aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2 h-12 w-12 -translate-x-1/2 -translate-y-1/2 animate-pulse text-white drop-shadow-[0_2px_8px_rgba(0,0,0,.75)]"><path d="M18.5 22.5V10.8a3.5 3.5 0 0 1 7 0v10.1-4.2a3.2 3.2 0 0 1 6.4 0v5.1-2.2a3 3 0 0 1 6 0v9.1c0 8-5.2 13.3-13.1 13.3h-2.1c-4.3 0-7.2-2-9.4-5.5l-5.1-8.1a3.4 3.4 0 0 1 5.7-3.7l4.6 5.2Z" fill="currentColor" fillOpacity=".88" stroke="rgba(0,0,0,.5)" strokeWidth="1.2" strokeLinejoin="round" /></svg>}
                   {approved && <span className="absolute inset-x-2 bottom-2 flex items-center justify-center gap-2 rounded-xl bg-emerald-500 px-2 py-3 text-xs font-extrabold text-black shadow-lg sm:inset-x-3 sm:bottom-3 sm:text-sm"><Check className="h-4 w-4" /> FOTO LIBERADA</span>}
                   {active && !approved && <span className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-cyan-500 text-black shadow-lg"><Check className="h-5 w-5" /></span>}
                 </button>
