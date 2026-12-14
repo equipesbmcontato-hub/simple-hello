@@ -141,14 +141,14 @@ function Index() {
               <span className="absolute bottom-0 right-0 h-6 w-6 rounded-full border-[3px] border-black bg-green-500 sm:h-10 sm:w-10 sm:border-4" />
             </div>
           </div>
-          <div className="mt-7 grid grid-cols-[minmax(0,1fr)_auto_auto] gap-2 sm:gap-4">
+          <div className="mt-6 grid w-full grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2 sm:mt-6 sm:gap-4">
             <button type="button" onClick={() => {
               const url = profile.tiktok_profile_url?.trim();
               if (url && (url.startsWith("https://www.tiktok.com/") || url.startsWith("https://tiktok.com/"))) window.location.assign(url);
               else window.alert("O link do perfil do TikTok ainda não foi configurado.");
-            }} className="flex min-h-[64px] items-center justify-center rounded-full bg-[#202020] px-4 text-lg font-bold text-white transition hover:bg-[#292929] sm:min-h-[104px] sm:text-3xl">Mensagem</button>
-            <div aria-hidden="true" className="flex min-h-[64px] items-center justify-center gap-1 rounded-full bg-[#202020] px-5 text-lg font-bold text-white sm:min-h-[104px] sm:px-8 sm:text-3xl">Amigos <ChevronDown className="h-5 w-5 fill-white sm:h-6 sm:w-6" /></div>
-            <div aria-hidden="true" className="flex min-h-[64px] min-w-[64px] items-center justify-center rounded-full bg-[#202020] px-4 text-white sm:min-h-[104px] sm:min-w-[104px]"><UserPlus className="h-7 w-7 sm:h-9 sm:w-9" /></div>
+            }} className="flex min-h-[56px] w-full items-center justify-center rounded-full bg-[#202020] px-5 text-lg font-bold text-white transition hover:bg-[#292929] sm:min-h-[82px] sm:px-8 sm:text-3xl">Mensagem</button>
+            <div aria-hidden="true" className="flex min-h-[56px] items-center justify-center gap-1 rounded-full bg-[#202020] px-4 text-base font-bold text-white sm:min-h-[82px] sm:px-7 sm:text-2xl">Amigos <ChevronDown className="h-4 w-4 fill-white sm:h-5 sm:w-5" /></div>
+            <div aria-hidden="true" className="flex min-h-[56px] min-w-[56px] items-center justify-center rounded-full bg-[#202020] px-3 text-white sm:min-h-[82px] sm:min-w-[82px]"><UserPlus className="h-6 w-6 sm:h-8 sm:w-8" /></div>
           </div>
           <div className="mt-7 text-center">
             <h2 className="text-lg font-semibold sm:text-2xl">Escolha sua opção</h2>
