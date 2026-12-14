@@ -1,12 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Check, ChevronDown, Hand, LoaderCircle, ArrowLeft, Camera } from "lucide-react";
+import { Check, ChevronDown, Hand, LoaderCircle, ArrowLeft, Camera, LockKeyhole } from "lucide-react";
 
 export const Route = createFileRoute("/")({
   component: Index,
 });
 
-// Cadastre aqui o endereço externo do checkout quando estiver pronto.
+// Insira aqui o link externo do checkout quando estiver pronto.
 const CHECKOUT_URL = "";
 
 const choices = [
@@ -16,7 +16,7 @@ const choices = [
   { id: "Tudo", image: "https://images.unsplash.com/photo-1526510747491-58f928ec870f?w=900&auto=format&fit=crop&q=85", alt: "Foto ilustrativa da opção Tudo" },
 ];
 
-type Step = "gallery" | "loading" | "name" | "ready";
+type Step = "gallery" | "loading" | "name" | "preview" | "unlock";
 
 function Index() {
   const [selected, setSelected] = useState<string | null>(null);
@@ -40,10 +40,6 @@ function Index() {
     return () => window.clearInterval(timer);
   }, [step]);
 
-  function choose(id: string) {
-    setSelected(id);
-  }
-
   function confirmChoice() {
     if (!selected) return;
     setProgress(0);
@@ -54,15 +50,14 @@ function Index() {
 
   function submitName(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!firstName.trim() || !lastName.trim()) return;
-    setStep("ready");
+    if (firstName.trim() && lastName.trim()) setStep("preview");
   }
 
   function openCheckout() {
     if (CHECKOUT_URL) {
       window.location.assign(CHECKOUT_URL);
     } else {
-      window.alert("O link externo do checkout ainda será configurado.");
+      window.alert("O link externo de checkout ainda será cadastrado.");
     }
   }
 
@@ -83,7 +78,7 @@ function Index() {
               </div>
             </div>
             <div className="relative mr-1 shrink-0 rounded-full bg-gradient-to-br from-sky-400 via-cyan-400 to-teal-300 p-[3px] sm:mr-2 sm:p-[4px]">
-              <div className="rounded-full bg-black p-[3px] sm:p-[4px]">
+              <div className="rounded-full bg-black p-[3px] sm:p-[4px]}>
                 <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300&h=300&fit=crop&crop=faces&auto=format&q=85" alt="Foto de perfil provisória de Giovana Liiz" className="h-[88px] w-[88px] rounded-full object-cover sm:h-44 sm:w-44" />
               </div>
               <span className="absolute bottom-0 right-0 h-6 w-6 rounded-full border-[3px] border-black bg-green-500 sm:h-10 sm:w-10 sm:border-4" />
@@ -101,7 +96,7 @@ function Index() {
             const active = selected === choice.id;
             return (
               <article key={choice.id} className={`relative aspect-[4/5] overflow-hidden rounded-xl bg-zinc-900 transition ${active ? "ring-2 ring-cyan-400 ring-offset-2 ring-offset-black" : ""}`}>
-                <button type="button" onClick={() => choose(choice.id)} aria-pressed={active} aria-label={`Selecionar opção ${choice.id}`} className="group absolute inset-0 h-full w-full text-left outline-none focus-visible:ring-2 focus-visible:ring-cyan-300">
+                <button type="button" onClick={() => setSelected(choice.id)} aria-pressed={active} aria-label={`Selecionar opção ${choice.id}`} className="group absolute inset-0 h-full w-full text-left outline-none focus-visible:ring-2 focus-visible:ring-cyan-300">
                   <img src={choice.image} alt={choice.alt} className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
                   <span className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/5 to-black/10" />
                   <span className="absolute bottom-3 left-3 text-lg font-bold tracking-wide text-white sm:bottom-4 sm:left-4 sm:text-2xl">{choice.id}</span>
@@ -116,48 +111,74 @@ function Index() {
       </div>
 
       {step !== "gallery" && chosen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/95 p-4 backdrop-blur-md">
-          <section key={step} className="relative my-auto w-full max-w-md animate-[fadeIn_.35s_ease-out] overflow-hidden rounded-3xl border border-white/10 bg-zinc-950 p-5 shadow-2xl sm:p-7">
-            <button type="button" onClick={() => setStep("gallery")} aria-label="Voltar às opções" className="absolute left-4 top-4 rounded-full bg-white/10 p-2 text-white/80 transition hover:bg-white/20"><ArrowLeft className="h-4 w-4" /></button>
-            <div className="mx-auto mt-8 w-36 overflow-hidden rounded-2xl border border-white/10 sm:w-44">
-              <img src={chosen.image} alt={chosen.alt} className="aspect-[4/5] w-full scale-105 object-cover blur-[7px] opacity-20" />
+        <div className="fixed inset-0 z-50 flex min-h-[100dvh] flex-col items-center overflow-y-auto bg-[#080808] px-5 pb-8 pt-[max(24px,env(safe-area-inset-top))] text-white">
+          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(30,30,30,0.75)_0%,rgba(0,0,0,0.98)_72%)]" />
+          <div className="relative z-10 flex w-full max-w-md items-center justify-between">
+            <button type="button" onClick={() => setStep("gallery")} aria-label="Voltar às opções" className="rounded-full bg-white/10 p-2.5 text-white/75 transition hover:bg-white/20"><ArrowLeft className="h-5 w-5" /></button>
+            <span className="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs font-semibold tracking-wide text-white/60">SUA ESCOLHA · {chosen.id.toUpperCase()}</span>
+            <span className="w-10" />
+          </div>
+
+          <div key={step} className="relative z-10 flex w-full max-w-md flex-1 flex-col items-center justify-center py-6 animate-[fadeIn_.4s_ease-out]">
+            <div className="relative w-full max-w-[min(78vw,360px)] overflow-hidden rounded-[2rem] border border-white/15 bg-zinc-900 shadow-[0_25px_90px_rgba(0,0,0,0.7)]">
+              <img src={chosen.image} alt="Prévia protegida da foto selecionada" className="aspect-[4/5] w-full scale-110 object-cover blur-[9px] opacity-20" />
+              <div className="absolute inset-0 flex items-center justify-center bg-black/20">
+                <div className="rounded-full border border-white/20 bg-black/45 p-4 backdrop-blur-xl">
+                  <LockKeyhole className="h-8 w-8 text-white/80" />
+                </div>
+              </div>
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-4 pb-4 pt-12 text-center">
+                <p className="text-sm font-semibold tracking-wide text-white/85">Sua fotinha está quase pronta</p>
+              </div>
             </div>
-            <p className="mt-3 text-center text-xs font-semibold uppercase tracking-[0.2em] text-cyan-300">Opção {chosen.id}</p>
 
             {step === "loading" && (
-              <div className="mt-7 text-center">
-                <LoaderCircle className="mx-auto h-8 w-8 animate-spin text-cyan-300" />
-                <h2 className="mt-4 text-xl font-bold">Carregando escolha...</h2>
-                <p className="mt-2 text-sm text-white/55">Estamos preparando sua seleção.</p>
-                <div className="mt-6 h-3 overflow-hidden rounded-full bg-white/10">
+              <div className="mt-8 w-full max-w-xs text-center">
+                <LoaderCircle className="mx-auto h-7 w-7 animate-spin text-cyan-300" />
+                <h2 className="mt-3 text-xl font-bold">Carregando escolha...</h2>
+                <p className="mt-1 text-sm text-white/50">Preparando sua prévia</p>
+                <div className="mt-5 h-2.5 overflow-hidden rounded-full bg-white/10">
                   <div className="h-full rounded-full bg-gradient-to-r from-sky-400 to-emerald-300 transition-all duration-150" style={{ width: `${progress}%` }} />
                 </div>
-                <p className="mt-2 text-right text-sm font-semibold tabular-nums text-cyan-300">{progress}%</p>
+                <p className="mt-2 text-right text-xs font-semibold tabular-nums text-cyan-300">{progress}%</p>
               </div>
             )}
 
             {step === "name" && (
-              <form onSubmit={submitName} className="mt-6 animate-[fadeIn_.35s_ease-out]">
+              <form onSubmit={submitName} className="mt-7 w-full max-w-sm">
                 <h2 className="text-center text-xl font-bold">Só mais uma coisinha!</h2>
                 <p className="mt-2 text-center text-sm text-white/55">Informe seu nome e sobrenome para continuar.</p>
-                <label className="mt-6 block text-sm font-medium text-white/80">Nome</label>
-                <input required autoComplete="given-name" value={firstName} onChange={(event) => setFirstName(event.target.value)} placeholder="Seu nome" className="mt-2 w-full rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-white outline-none transition placeholder:text-white/30 focus:border-cyan-400" />
+                <label className="mt-5 block text-sm font-medium text-white/80">Nome</label>
+                <input required autoComplete="given-name" value={firstName} onChange={(event) => setFirstName(event.target.value)} placeholder="Seu nome" className="mt-2 w-full rounded-xl border border-white/15 bg-white/5 px-4 py-3.5 text-white outline-none transition placeholder:text-white/30 focus:border-cyan-400" />
                 <label className="mt-4 block text-sm font-medium text-white/80">Sobrenome</label>
-                <input required autoComplete="family-name" value={lastName} onChange={(event) => setLastName(event.target.value)} placeholder="Seu sobrenome" className="mt-2 w-full rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-white outline-none transition placeholder:text-white/30 focus:border-cyan-400" />
-                <button type="submit" className="mt-6 w-full rounded-full bg-cyan-400 px-5 py-3.5 font-bold text-black transition hover:bg-cyan-300">Continuar</button>
+                <input required autoComplete="family-name" value={lastName} onChange={(event) => setLastName(event.target.value)} placeholder="Seu sobrenome" className="mt-2 w-full rounded-xl border border-white/15 bg-white/5 px-4 py-3.5 text-white outline-none transition placeholder:text-white/30 focus:border-cyan-400" />
+                <button type="submit" className="mt-6 w-full rounded-full bg-cyan-400 px-5 py-4 font-bold text-black transition hover:bg-cyan-300">Continuar</button>
               </form>
             )}
 
-            {step === "ready" && (
-              <div className="mt-6 animate-[fadeIn_.35s_ease-out] text-center">
-                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-400/15 text-emerald-300"><Check className="h-6 w-6" /></div>
-                <h2 className="mt-4 text-xl font-bold">Tudo pronto, {firstName.trim()}!</h2>
-                <p className="mt-2 text-sm text-white/55">Sua opção está preparada. Continue para pegar sua fotinha.</p>
-                <button type="button" onClick={openCheckout} className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-cyan-400 px-5 py-4 font-bold text-black transition hover:bg-cyan-300"><Camera className="h-5 w-5" /> Pegar fotinha</button>
-                {!CHECKOUT_URL && <p className="mt-3 text-xs text-white/35">O destino externo será ativado quando o link de checkout for cadastrado.</p>}
+            {step === "preview" && (
+              <div className="mt-7 w-full max-w-sm text-center">
+                <h2 className="text-2xl font-bold">Está quase, {firstName.trim()}!</h2>
+                <p className="mt-2 text-sm text-white/55">Sua prévia está pronta. Toque abaixo para continuar.</p>
+                <button type="button" onClick={() => setStep("unlock")} className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-cyan-400 px-5 py-4 font-bold text-black shadow-[0_8px_30px_rgba(34,211,238,0.2)] transition hover:scale-[1.02] hover:bg-cyan-300">
+                  <Camera className="h-5 w-5" /> Pegar fotinha
+                </button>
               </div>
             )}
-          </section>
+
+            {step === "unlock" && (
+              <div className="mt-7 w-full max-w-sm text-center">
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-400/15 text-emerald-300"><Check className="h-6 w-6" /></div>
+                <h2 className="mt-4 text-2xl font-bold">Sua foto está reservada!</h2>
+                <p className="mt-2 text-sm text-white/55">Para liberar o acesso à foto, continue pelo botão abaixo.</p>
+                <button type="button" onClick={openCheckout} className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-cyan-400 px-5 py-4 font-bold text-black transition hover:bg-cyan-300">
+                  <LockKeyhole className="h-5 w-5" /> Liberar foto
+                </button>
+                {!CHECKOUT_URL && <p className="mt-3 text-xs text-white/35">O link externo será conectado aqui quando você cadastrar o checkout.</p>}
+              </div>
+            )}
+          </div>
+          <p className="relative z-10 pb-1 text-[10px] tracking-[0.18em] text-white/25">EXPERIÊNCIA DE PRÉVIA</p>
         </div>
       )}
     </main>
