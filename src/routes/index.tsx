@@ -127,6 +127,8 @@ function Index() {
     if (!selected) return;
     const existing = deviceRequests.find((request) => request.card_id === selected);
     if (existing) { setRequestKey(existing.request_key); setRequestStatus(existing.status); setStep("unlock"); return; }
+    setRequestKey(null);
+    setRequestStatus(null);
     setProgress(0);
     setStep("loading");
   }
