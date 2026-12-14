@@ -1,78 +1,121 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { ArrowRight, BookOpen, BriefcaseBusiness, GraduationCap, Layers, RotateCcw } from "lucide-react";
+import { Check, ChevronDown } from "lucide-react";
 
 export const Route = createFileRoute("/")({
   component: Index,
 });
 
 const choices = [
-  { id: "B", title: "B", subtitle: "Escolha B", description: "Acesse a opção B.", icon: BookOpen, color: "#2563eb", tint: "#eff6ff" },
-  { id: "BCT", title: "BCT", subtitle: "Escolha BCT", description: "Acesse a opção BCT.", icon: BriefcaseBusiness, color: "#7c3aed", tint: "#f5f3ff" },
-  { id: "PTIN", title: "PTIN", subtitle: "Escolha PTIN", description: "Acesse a opção PTIN.", icon: GraduationCap, color: "#0f766e", tint: "#f0fdfa" },
-  { id: "Tudo", title: "Tudo", subtitle: "Ver tudo", description: "Acesse todas as opções em um só lugar.", icon: Layers, color: "#c2410c", tint: "#fff7ed" },
+  {
+    id: "B",
+    image: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=900&auto=format&fit=crop&q=85",
+    alt: "Foto ilustrativa da opção B",
+  },
+  {
+    id: "BCT",
+    image: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=900&auto=format&fit=crop&q=85",
+    alt: "Foto ilustrativa da opção BCT",
+  },
+  {
+    id: "PTIN",
+    image: "https://images.unsplash.com/photo-1529139574466-a303027c1d8b?w=900&auto=format&fit=crop&q=85",
+    alt: "Foto ilustrativa da opção PTIN",
+  },
+  {
+    id: "Tudo",
+    image: "https://images.unsplash.com/photo-1526510747491-58f928ec870f?w=900&auto=format&fit=crop&q=85",
+    alt: "Foto ilustrativa da opção Tudo",
+  },
 ];
 
 function Index() {
   const [selected, setSelected] = useState<string | null>(null);
 
   return (
-    <main className="min-h-screen bg-slate-950 px-5 py-12 text-white sm:px-8">
-      <div className="mx-auto flex min-h-[calc(100vh-6rem)] w-full max-w-5xl flex-col justify-center">
-        <header className="mb-10 text-center">
-          <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-white/10">
-            <Layers className="h-7 w-7 text-white" />
+    <main className="min-h-screen bg-black px-4 pb-14 pt-8 text-white sm:px-6">
+      <div className="mx-auto w-full max-w-3xl">
+        <header className="border-b border-white/10 pb-7">
+          <div className="flex items-center gap-5 sm:gap-8">
+            <div className="shrink-0 rounded-full bg-gradient-to-tr from-yellow-400 via-pink-500 to-purple-600 p-[3px]">
+              <div className="rounded-full bg-black p-[3px]">
+                <img
+                  src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=240&h=240&fit=crop&crop=faces&auto=format&q=85"
+                  alt="Foto de perfil provisória"
+                  className="h-24 w-24 rounded-full object-cover sm:h-32 sm:w-32"
+                />
+              </div>
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-xl font-normal tracking-tight sm:text-2xl">giovanaliiz</h1>
+                <span className="rounded-md border border-white/20 px-2 py-1 text-xs text-white/75">Perfil</span>
+              </div>
+              <p className="mt-1 text-sm text-white/65">Giovana Liiz</p>
+              <div className="mt-4 hidden items-center gap-7 text-sm sm:flex">
+                <p><strong className="font-semibold text-white">4</strong> opções</p>
+                <p><strong className="font-semibold text-white">B · BCT</strong></p>
+                <p><strong className="font-semibold text-white">PTIN · Tudo</strong></p>
+              </div>
+            </div>
           </div>
-          <p className="mb-3 text-sm font-semibold uppercase tracking-[0.25em] text-sky-300">Bem-vindo</p>
-          <h1 className="text-3xl font-bold tracking-tight sm:text-5xl">O que você deseja acessar?</h1>
-          <p className="mx-auto mt-4 max-w-xl text-base text-slate-400 sm:text-lg">
-            Selecione uma das opções abaixo para continuar.
-          </p>
+          <div className="mt-5 grid grid-cols-3 border-y border-white/10 py-3 text-center text-xs sm:hidden">
+            <p><strong className="block text-sm text-white">4</strong><span className="text-white/55">opções</span></p>
+            <p><strong className="block text-sm text-white">B · BCT</strong><span className="text-white/55">categorias</span></p>
+            <p><strong className="block text-sm text-white">PTIN · Tudo</strong><span className="text-white/55">categorias</span></p>
+          </div>
+          <div className="mt-5">
+            <h2 className="text-sm font-semibold">Escolha sua opção</h2>
+            <p className="mt-1 text-sm text-white/55">Toque em uma foto para selecionar.</p>
+          </div>
         </header>
 
-        <section className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <section aria-label="Opções disponíveis" className="mt-5 grid grid-cols-2 gap-2 sm:gap-3">
           {choices.map((choice) => {
-            const Icon = choice.icon;
             const active = selected === choice.id;
             return (
               <button
                 key={choice.id}
                 type="button"
-                onClick={() => setSelected(choice.id)}
+                onClick={() => setSelected(active ? null : choice.id)}
                 aria-pressed={active}
-                className={`group flex min-h-40 items-center gap-5 rounded-2xl border p-6 text-left transition duration-200 hover:-translate-y-1 hover:border-white/30 hover:bg-white/[0.07] focus:outline-none focus:ring-2 focus:ring-sky-400 ${active ? "border-sky-400 bg-white/[0.09] ring-2 ring-sky-400" : "border-white/10 bg-white/[0.04]"}`}
+                className={`group relative aspect-[4/5] overflow-hidden bg-zinc-900 text-left outline-none ring-offset-2 ring-offset-black transition focus-visible:ring-2 focus-visible:ring-pink-500 ${active ? "ring-2 ring-pink-500" : ""}`}
               >
-                <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl" style={{ backgroundColor: choice.tint, color: choice.color }}>
-                  <Icon className="h-7 w-7" />
+                <img
+                  src={choice.image}
+                  alt={choice.alt}
+                  className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
+                <span className="absolute bottom-3 left-3 text-lg font-semibold tracking-wide text-white sm:bottom-4 sm:left-4 sm:text-xl">
+                  {choice.id}
                 </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-xl font-bold">{choice.title}</span>
-                  <span className="mt-1 block text-sm font-medium text-slate-300">{choice.subtitle}</span>
-                  <span className="mt-2 block text-sm text-slate-400">{choice.description}</span>
-                </span>
-                <ArrowRight className={`h-5 w-5 shrink-0 transition group-hover:translate-x-1 ${active ? "text-sky-300" : "text-slate-500"}`} />
+                {active && (
+                  <span className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-pink-600 text-white shadow-lg">
+                    <Check className="h-5 w-5" />
+                  </span>
+                )}
               </button>
             );
           })}
         </section>
 
         {selected && (
-          <div className="mt-6 flex flex-col items-center justify-between gap-4 rounded-2xl border border-sky-400/30 bg-sky-400/10 p-5 sm:flex-row">
-            <p className="text-center text-sm text-slate-200 sm:text-left">
-              Opção selecionada: <strong className="text-white">{selected}</strong>
-            </p>
+          <div className="mt-5 flex items-center justify-between gap-3 border border-white/15 bg-zinc-950 px-4 py-3">
+            <p className="text-sm text-white/80">Selecionado: <strong className="text-white">{selected}</strong></p>
             <button
               type="button"
               onClick={() => setSelected(null)}
-              className="inline-flex items-center gap-2 rounded-xl border border-white/15 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/10"
+              className="text-xs font-medium text-white/60 underline underline-offset-4 transition hover:text-white"
             >
-              <RotateCcw className="h-4 w-4" /> Escolher novamente
+              Limpar
             </button>
           </div>
         )}
 
-        <footer className="mt-12 text-center text-xs text-slate-500">
-          Selecione um cartão para destacar sua escolha.
+        <footer className="mt-8 flex items-center justify-center gap-1 text-xs text-white/35">
+          <ChevronDown className="h-3.5 w-3.5" />
+          <span>Escolha uma foto para continuar</span>
         </footer>
       </div>
     </main>
