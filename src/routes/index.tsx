@@ -2,11 +2,9 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Check, ChevronDown, Hand, LoaderCircle, ArrowLeft, Camera, LockKeyhole } from "lucide-react";
 
-export const Route = createFileRoute("/")({
-  component: Index,
-});
+export const Route = createFileRoute("/")({ component: Index });
 
-// Insira aqui o link externo do checkout quando estiver pronto.
+// Cadastre aqui o endereço externo do checkout.
 const CHECKOUT_URL = "";
 
 const choices = [
@@ -28,15 +26,15 @@ function Index() {
   useEffect(() => {
     if (step !== "loading") return;
     const timer = window.setInterval(() => {
-      setProgress((current) => {
-        if (current >= 90) {
+      setProgress((value) => {
+        const next = Math.min(value + 5, 95);
+        if (next >= 95) {
           window.clearInterval(timer);
-          setStep("name");
-          return 95;
+          window.setTimeout(() => setStep("name"), 180);
         }
-        return Math.min(current + 5, 95);
+        return next;
       });
-    }, 45);
+    }, 65);
     return () => window.clearInterval(timer);
   }, [step]);
 
@@ -54,11 +52,8 @@ function Index() {
   }
 
   function openCheckout() {
-    if (CHECKOUT_URL) {
-      window.location.assign(CHECKOUT_URL);
-    } else {
-      window.alert("O link externo de checkout ainda será cadastrado.");
-    }
+    if (CHECKOUT_URL) window.location.assign(CHECKOUT_URL);
+    else window.alert("O link externo do checkout ainda será cadastrado.");
   }
 
   const chosen = choices.find((choice) => choice.id === selected);
@@ -78,7 +73,7 @@ function Index() {
               </div>
             </div>
             <div className="relative mr-1 shrink-0 rounded-full bg-gradient-to-br from-sky-400 via-cyan-400 to-teal-300 p-[3px] sm:mr-2 sm:p-[4px]">
-              <div className="rounded-full bg-black p-[3px] sm:p-[4px]}>
+              <div className="rounded-full bg-black p-[3px] sm:p-[4px]">
                 <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300&h=300&fit=crop&crop=faces&auto=format&q=85" alt="Foto de perfil provisória de Giovana Liiz" className="h-[88px] w-[88px] rounded-full object-cover sm:h-44 sm:w-44" />
               </div>
               <span className="absolute bottom-0 right-0 h-6 w-6 rounded-full border-[3px] border-black bg-green-500 sm:h-10 sm:w-10 sm:border-4" />
@@ -111,74 +106,71 @@ function Index() {
       </div>
 
       {step !== "gallery" && chosen && (
-        <div className="fixed inset-0 z-50 flex min-h-[100dvh] flex-col items-center overflow-y-auto bg-[#080808] px-5 pb-8 pt-[max(24px,env(safe-area-inset-top))] text-white">
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(30,30,30,0.75)_0%,rgba(0,0,0,0.98)_72%)]" />
-          <div className="relative z-10 flex w-full max-w-md items-center justify-between">
-            <button type="button" onClick={() => setStep("gallery")} aria-label="Voltar às opções" className="rounded-full bg-white/10 p-2.5 text-white/75 transition hover:bg-white/20"><ArrowLeft className="h-5 w-5" /></button>
-            <span className="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs font-semibold tracking-wide text-white/60">SUA ESCOLHA · {chosen.id.toUpperCase()}</span>
-            <span className="w-10" />
+        <div className="fixed inset-0 z-[100] h-[100dvh] w-screen overflow-hidden bg-[#050505] text-white animate-[fadeIn_.35s_ease-out]">
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,#242424_0%,#090909_55%,#000_100%)]" />
+          <div className="absolute inset-0 bg-black/25" />
+
+          <div className="absolute left-0 right-0 top-0 z-30 flex items-center justify-between px-5 pt-[max(18px,env(safe-area-inset-top))]">
+            <button type="button" onClick={() => setStep("gallery")} aria-label="Voltar às opções" className="rounded-full border border-white/10 bg-black/45 p-3 text-white/80 backdrop-blur-xl transition hover:bg-white/15"><ArrowLeft className="h-5 w-5" /></button>
+            <span className="rounded-full border border-white/10 bg-black/45 px-4 py-2 text-[11px] font-semibold tracking-[0.18em] text-white/65 backdrop-blur-xl">OPÇÃO {chosen.id.toUpperCase()}</span>
+            <span className="w-11" />
           </div>
 
-          <div key={step} className="relative z-10 flex w-full max-w-md flex-1 flex-col items-center justify-center py-6 animate-[fadeIn_.4s_ease-out]">
-            <div className="relative w-full max-w-[min(78vw,360px)] overflow-hidden rounded-[2rem] border border-white/15 bg-zinc-900 shadow-[0_25px_90px_rgba(0,0,0,0.7)]">
-              <img src={chosen.image} alt="Prévia protegida da foto selecionada" className="aspect-[4/5] w-full scale-110 object-cover blur-[9px] opacity-20" />
-              <div className="absolute inset-0 flex items-center justify-center bg-black/20">
-                <div className="rounded-full border border-white/20 bg-black/45 p-4 backdrop-blur-xl">
-                  <LockKeyhole className="h-8 w-8 text-white/80" />
+          <div className="absolute inset-0 flex items-center justify-center px-3 pb-8 pt-16">
+            <div className="relative h-[min(72dvh,780px)] w-[min(88vw,520px)] overflow-hidden rounded-[2rem] border border-white/15 bg-zinc-900 shadow-[0_25px_100px_rgba(0,0,0,0.8)] sm:h-[78dvh] sm:w-[min(72vw,560px)]">
+              <img src={chosen.image} alt="Prévia protegida da foto selecionada" className="h-full w-full scale-105 object-cover blur-[10px] opacity-[0.22]" />
+              <div className="absolute inset-0 bg-black/25" />
+              <div className="absolute inset-0 flex items-center justify-center">
+                <div className="rounded-full border border-white/20 bg-black/40 p-5 shadow-2xl backdrop-blur-2xl">
+                  <LockKeyhole className="h-9 w-9 text-white/75" />
                 </div>
               </div>
-              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-4 pb-4 pt-12 text-center">
-                <p className="text-sm font-semibold tracking-wide text-white/85">Sua fotinha está quase pronta</p>
-              </div>
+              <div className="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-black/80 to-transparent" />
             </div>
-
-            {step === "loading" && (
-              <div className="mt-8 w-full max-w-xs text-center">
-                <LoaderCircle className="mx-auto h-7 w-7 animate-spin text-cyan-300" />
-                <h2 className="mt-3 text-xl font-bold">Carregando escolha...</h2>
-                <p className="mt-1 text-sm text-white/50">Preparando sua prévia</p>
-                <div className="mt-5 h-2.5 overflow-hidden rounded-full bg-white/10">
-                  <div className="h-full rounded-full bg-gradient-to-r from-sky-400 to-emerald-300 transition-all duration-150" style={{ width: `${progress}%` }} />
-                </div>
-                <p className="mt-2 text-right text-xs font-semibold tabular-nums text-cyan-300">{progress}%</p>
-              </div>
-            )}
-
-            {step === "name" && (
-              <form onSubmit={submitName} className="mt-7 w-full max-w-sm">
-                <h2 className="text-center text-xl font-bold">Só mais uma coisinha!</h2>
-                <p className="mt-2 text-center text-sm text-white/55">Informe seu nome e sobrenome para continuar.</p>
-                <label className="mt-5 block text-sm font-medium text-white/80">Nome</label>
-                <input required autoComplete="given-name" value={firstName} onChange={(event) => setFirstName(event.target.value)} placeholder="Seu nome" className="mt-2 w-full rounded-xl border border-white/15 bg-white/5 px-4 py-3.5 text-white outline-none transition placeholder:text-white/30 focus:border-cyan-400" />
-                <label className="mt-4 block text-sm font-medium text-white/80">Sobrenome</label>
-                <input required autoComplete="family-name" value={lastName} onChange={(event) => setLastName(event.target.value)} placeholder="Seu sobrenome" className="mt-2 w-full rounded-xl border border-white/15 bg-white/5 px-4 py-3.5 text-white outline-none transition placeholder:text-white/30 focus:border-cyan-400" />
-                <button type="submit" className="mt-6 w-full rounded-full bg-cyan-400 px-5 py-4 font-bold text-black transition hover:bg-cyan-300">Continuar</button>
-              </form>
-            )}
-
-            {step === "preview" && (
-              <div className="mt-7 w-full max-w-sm text-center">
-                <h2 className="text-2xl font-bold">Está quase, {firstName.trim()}!</h2>
-                <p className="mt-2 text-sm text-white/55">Sua prévia está pronta. Toque abaixo para continuar.</p>
-                <button type="button" onClick={() => setStep("unlock")} className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-cyan-400 px-5 py-4 font-bold text-black shadow-[0_8px_30px_rgba(34,211,238,0.2)] transition hover:scale-[1.02] hover:bg-cyan-300">
-                  <Camera className="h-5 w-5" /> Pegar fotinha
-                </button>
-              </div>
-            )}
-
-            {step === "unlock" && (
-              <div className="mt-7 w-full max-w-sm text-center">
-                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-400/15 text-emerald-300"><Check className="h-6 w-6" /></div>
-                <h2 className="mt-4 text-2xl font-bold">Sua foto está reservada!</h2>
-                <p className="mt-2 text-sm text-white/55">Para liberar o acesso à foto, continue pelo botão abaixo.</p>
-                <button type="button" onClick={openCheckout} className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-cyan-400 px-5 py-4 font-bold text-black transition hover:bg-cyan-300">
-                  <LockKeyhole className="h-5 w-5" /> Liberar foto
-                </button>
-                {!CHECKOUT_URL && <p className="mt-3 text-xs text-white/35">O link externo será conectado aqui quando você cadastrar o checkout.</p>}
-              </div>
-            )}
           </div>
-          <p className="relative z-10 pb-1 text-[10px] tracking-[0.18em] text-white/25">EXPERIÊNCIA DE PRÉVIA</p>
+
+          {step === "loading" && (
+            <div className="absolute bottom-[max(7vh,42px)] left-1/2 z-40 w-[min(84vw,340px)] -translate-x-1/2 rounded-2xl border border-white/10 bg-black/65 px-5 py-4 text-center shadow-2xl backdrop-blur-2xl">
+              <LoaderCircle className="mx-auto h-6 w-6 animate-spin text-cyan-300" />
+              <h2 className="mt-2 text-lg font-bold">Carregando escolha...</h2>
+              <div className="mt-4 h-2 overflow-hidden rounded-full bg-white/15">
+                <div className="h-full rounded-full bg-gradient-to-r from-sky-400 to-emerald-300 transition-all duration-200" style={{ width: `${progress}%` }} />
+              </div>
+              <p className="mt-2 text-right text-xs font-semibold tabular-nums text-cyan-300">{progress}%</p>
+            </div>
+          )}
+
+          {step === "name" && (
+            <form onSubmit={submitName} className="absolute bottom-[max(4vh,24px)] left-1/2 z-40 w-[min(88vw,390px)] -translate-x-1/2 rounded-[1.75rem] border border-white/15 bg-[#101010]/85 p-5 shadow-[0_20px_80px_rgba(0,0,0,0.85)] backdrop-blur-2xl sm:bottom-1/2 sm:translate-y-1/2 sm:p-7">
+              <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-white/25 sm:hidden" />
+              <h2 className="text-center text-xl font-bold">Só mais uma coisinha!</h2>
+              <p className="mt-2 text-center text-sm text-white/60">Informe seu nome e sobrenome para continuar.</p>
+              <label className="mt-5 block text-left text-sm font-medium text-white/80">Nome</label>
+              <input required autoComplete="given-name" value={firstName} onChange={(event) => setFirstName(event.target.value)} placeholder="Seu nome" className="mt-2 w-full rounded-xl border border-white/15 bg-white/5 px-4 py-3.5 text-white outline-none transition placeholder:text-white/30 focus:border-cyan-400" />
+              <label className="mt-4 block text-left text-sm font-medium text-white/80">Sobrenome</label>
+              <input required autoComplete="family-name" value={lastName} onChange={(event) => setLastName(event.target.value)} placeholder="Seu sobrenome" className="mt-2 w-full rounded-xl border border-white/15 bg-white/5 px-4 py-3.5 text-white outline-none transition placeholder:text-white/30 focus:border-cyan-400" />
+              <button type="submit" className="mt-6 w-full rounded-full bg-cyan-400 px-5 py-4 font-bold text-black transition hover:bg-cyan-300">Continuar</button>
+            </form>
+          )}
+
+          {step === "preview" && (
+            <div className="absolute bottom-[max(7vh,42px)] left-1/2 z-40 w-[min(88vw,390px)] -translate-x-1/2 rounded-[1.75rem] border border-white/15 bg-[#101010]/85 p-6 text-center shadow-[0_20px_80px_rgba(0,0,0,0.85)] backdrop-blur-2xl animate-[fadeIn_.35s_ease-out]">
+              <h2 className="text-2xl font-bold">Está quase, {firstName.trim()}!</h2>
+              <p className="mt-2 text-sm text-white/60">Sua prévia está pronta. Toque abaixo para continuar.</p>
+              <button type="button" onClick={() => setStep("unlock")} className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-cyan-400 px-5 py-4 font-bold text-black shadow-[0_8px_30px_rgba(34,211,238,0.2)] transition hover:scale-[1.02] hover:bg-cyan-300"><Camera className="h-5 w-5" /> Pegar fotinha</button>
+            </div>
+          )}
+
+          {step === "unlock" && (
+            <div className="absolute bottom-[max(7vh,42px)] left-1/2 z-40 w-[min(88vw,390px)] -translate-x-1/2 rounded-[1.75rem] border border-white/15 bg-[#101010]/85 p-6 text-center shadow-[0_20px_80px_rgba(0,0,0,0.85)] backdrop-blur-2xl animate-[fadeIn_.35s_ease-out]">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-400/15 text-emerald-300"><Check className="h-6 w-6" /></div>
+              <h2 className="mt-4 text-2xl font-bold">Sua foto está reservada!</h2>
+              <p className="mt-2 text-sm text-white/60">Para liberar o acesso à foto, continue pelo botão abaixo.</p>
+              <button type="button" onClick={openCheckout} className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-cyan-400 px-5 py-4 font-bold text-black transition hover:bg-cyan-300"><LockKeyhole className="h-5 w-5" /> Liberar foto</button>
+              {!CHECKOUT_URL && <p className="mt-3 text-xs text-white/35">O link externo será conectado aqui quando você cadastrar o checkout.</p>}
+            </div>
+          )}
+          <p className="absolute bottom-2 left-0 right-0 z-30 text-center text-[9px] tracking-[0.2em] text-white/25">PRÉVIA PROTEGIDA</p>
         </div>
       )}
     </main>
