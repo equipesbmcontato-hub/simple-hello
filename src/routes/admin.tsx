@@ -10,7 +10,8 @@ type Settings = { display_name: string; handle: string; following_count: string;
 
 function AdminPage() {
   const [token, setToken] = useState("");
-  const [status, setStatus] = useState("Entre com o e-mail autorizado para receber um link de acesso.");
+  const [status, setStatus] = useState("Digite a senha para acessar o painel administrativo.");
+  const [password, setPassword] = useState("");
   const [logged, setLogged] = useState(false);
   const [cards, setCards] = useState<Card[]>([]);
   const [visitors, setVisitors] = useState<VisitorChoice[]>([]);
@@ -39,33 +40,12 @@ function AdminPage() {
   }
 
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const tokenHash = params.get("token_hash");
-    const type = params.get("type");
     const saved = localStorage.getItem("site_admin_access_token");
-    const fragment = new URLSearchParams(window.location.hash.replace(/^#/, ""));
-    const fragmentToken = fragment.get("access_token");
     let active = true;
     async function init() {
       try {
-        if (fragmentToken) {
-          const response = await fetch(`${SUPABASE_URL}/auth/v1/user`, { headers: supabaseHeaders(fragmentToken) });
-          const user = await response.json();
-          if (!response.ok || user.email?.toLowerCase() !== ADMIN_EMAIL) throw new Error("Conta não autorizada.");
-          if (active) await loadAdmin(fragmentToken);
-          window.history.replaceState({}, "", "/admin");
-        } else if (tokenHash && type === "magiclink") {
-          setStatus("Validando seu link de acesso...");
-          const response = await fetch(`${SUPABASE_URL}/auth/v1/verify`, {
-            method:"POST", headers:supabaseHeaders(),
-            body:JSON.stringify({ token_hash:tokenHash, type:"magiclink" })
-          });
-          const data = await response.json();
-          if (!response.ok) throw new Error(data.msg || data.message || "Link inválido ou expirado.");
-          if (active) await loadAdmin(data.access_token);
-          window.history.replaceState({}, "", "/admin");
-        } else if (saved) {
-          const response = await fetch(`${SUPABASE_URL}/auth/v1/user`, { headers:supabaseHeaders(saved) });
+        if (saved) {
+          const response = await fetch(`${SUPABASE_URL}/auth/v1/user`, { headers: supabaseHeaders(saved) });
           if (!response.ok) throw new Error("Sua sessão expirou. Entre novamente.");
           const user = await response.json();
           if (user.email?.toLowerCase() !== ADMIN_EMAIL) throw new Error("Conta não autorizada.");
@@ -80,19 +60,21 @@ function AdminPage() {
     return () => { active = false; };
   }, []);
 
-  async function sendLink(event: React.FormEvent) {
+  async function signInWithPassword(event: React.FormEvent) {
     event.preventDefault();
+    if (!password) { setStatus("Digite sua senha."); return; }
     setBusy(true);
     try {
-      const redirectTo = `${window.location.origin}/admin`;
-      const response = await fetch(`${SUPABASE_URL}/auth/v1/otp?redirect_to=${encodeURIComponent(redirectTo)}`, {
+      const response = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
         method:"POST", headers:supabaseHeaders(),
-        body:JSON.stringify({ email:ADMIN_EMAIL, create_user:false })
+        body:JSON.stringify({ email:ADMIN_EMAIL, password })
       });
       const data = await response.json();
-      if (!response.ok) throw new Error(data.msg || data.message || "Não foi possível enviar o link.");
-      setStatus("Se a conta já estiver cadastrada e o e-mail estiver habilitado no Supabase, o link de acesso chegará na caixa de entrada.");
-    } catch(error) { setStatus(error instanceof Error ? error.message : "Falha ao enviar o link."); }
+      if (!response.ok || !data.access_token) throw new Error(data.msg || data.message || "Senha incorreta ou senha ainda não configurada nesta conta.");
+      if (data.user?.email?.toLowerCase() !== ADMIN_EMAIL) throw new Error("Conta não autorizada.");
+      setPassword("");
+      await loadAdmin(data.access_token);
+    } catch(error) { setStatus(error instanceof Error ? error.message : "Falha ao entrar."); }
     finally { setBusy(false); }
   }
 
@@ -150,12 +132,12 @@ function AdminPage() {
           <Link to="/" className="rounded-full border border-white/15 px-4 py-2 text-sm text-white/70">Voltar ao site</Link>
         </div>
         {!logged ? (
-          <form onSubmit={sendLink} className="mx-auto mt-16 max-w-md rounded-3xl border border-white/10 bg-white/[.04] p-6">
+          <form onSubmit={signInWithPassword} className="mx-auto mt-16 max-w-md rounded-3xl border border-white/10 bg-white/[.04] p-6">
             <h2 className="text-xl font-semibold">Entrar como administrador</h2>
-            <p className="mt-2 text-sm text-white/55">Somente o e-mail autorizado pode acessar este painel.</p>
-            <label className="mt-6 block text-sm text-white/70">E-mail autorizado</label>
-            <input type="text" value="********" readOnly disabled aria-label="E-mail administrativo protegido" className="mt-2 w-full cursor-not-allowed select-none rounded-xl border border-white/15 bg-black px-4 py-3 text-white/70 opacity-100" />
-            <button disabled={busy} className="mt-4 w-full rounded-xl bg-cyan-400 px-4 py-3 font-bold text-black disabled:opacity-50">{busy?"Enviando...":"Enviar link de acesso"}</button>
+            <p className="mt-2 text-sm text-white/55">Digite sua senha para abrir a área administrativa.</p>
+            <label className="mt-6 block text-sm text-white/70">Senha de acesso</label>
+            <input type="password" value={password} onChange={e=>setPassword(e.target.value)} autoComplete="current-password" required className="mt-2 w-full rounded-xl border border-white/15 bg-black px-4 py-3 text-white outline-none focus:border-cyan-400" placeholder="Digite sua senha" />
+            <button disabled={busy || !password} className="mt-4 w-full rounded-xl bg-cyan-400 px-4 py-3 font-bold text-black disabled:opacity-50">{busy?"Verificando...":"Entrar no painel"}</button>
             <p className="mt-4 text-sm text-white/60">{status}</p>
           </form>
         ) : (
