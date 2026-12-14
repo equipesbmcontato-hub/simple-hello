@@ -12,7 +12,7 @@ const CHECKOUT_URL = "";
 type Step = "gallery" | "loading" | "name" | "preview" | "unlock";
 
 function Index() {
-  const [choices, setChoices] = useState<Array<{ id: string; title: string; image: string; alt: string }>>([]);
+  const [choices, setChoices] = useState<Array<{ id: string; title: string; image: string; alt: string; images: string[] }>>([]);
   const [profile, setProfile] = useState({ display_name: "Giovana Liiz", handle: "@giovanaliiz", following_count: "246", followers_count: "208 mil", likes_count: "1,6 mi", profile_image_path: null as string | null, tiktok_profile_url: "", checkout_url: "" });
   const [selected, setSelected] = useState<string | null>(null);
   const [step, setStep] = useState<Step>("gallery");
@@ -31,9 +31,10 @@ function Index() {
     async function loadPublicContent() {
       try {
         const headers = supabaseHeaders();
-        const [settingsResponse, cardsResponse] = await Promise.all([
+        const [settingsResponse, cardsResponse, imagesResponse] = await Promise.all([
           fetch(SUPABASE_URL + "/rest/v1/site_settings?select=*&id=eq.1", { headers }),
           fetch(SUPABASE_URL + "/rest/v1/site_cards?select=*&is_active=eq.true&order=sort_order.asc", { headers }),
+          fetch(SUPABASE_URL + "/rest/v1/site_card_images?select=*&is_active=eq.true&order=sort_order.asc", { headers }),
         ]);
         if (settingsResponse.ok) {
           const rows = await settingsResponse.json();
@@ -41,11 +42,12 @@ function Index() {
         }
         if (cardsResponse.ok) {
           const rows = await cardsResponse.json();
-          if (active) setChoices(rows.map((card: any) => ({
-            id: card.id, title: card.title,
-            image: card.image_path ? SUPABASE_URL + "/storage/v1/object/public/site-media/" + card.image_path : (card.image_url || ""),
-            alt: card.alt_text || card.title,
-          })));
+          const imageRows = imagesResponse.ok ? await imagesResponse.json() : [];
+          if (active) setChoices(rows.map((card: any) => {
+            const extras = imageRows.filter((item: any) => item.card_id === card.id).map((item: any) => SUPABASE_URL + "/storage/v1/object/public/site-media/" + item.image_path);
+            const cover = card.image_path ? SUPABASE_URL + "/storage/v1/object/public/site-media/" + card.image_path : (card.image_url || "");
+            return { id: card.id, title: card.title, image: cover, alt: card.alt_text || card.title, images: card.id === "Tudo" ? [...(cover ? [cover] : []), ...extras] : (cover ? [cover] : []) };
+          }));
         }
       } catch (error) { console.error("Não foi possível carregar conteúdo atualizado.", error); }
       finally {
@@ -236,14 +238,16 @@ function Index() {
         <section aria-label="Opções disponíveis" className="mt-5 grid grid-cols-2 gap-2 sm:mt-7 sm:gap-4">
           {choices.map((choice) => {
             const active = selected === choice.id;
+            const approved = deviceRequests.some((request) => request.card_id === choice.id && request.status === "approved");
             return (
-              <article key={choice.id} className={`relative aspect-[4/5] overflow-hidden rounded-xl bg-zinc-900 transition ${active ? "ring-2 ring-cyan-400 ring-offset-2 ring-offset-black" : ""}`}>
-                <button type="button" onClick={() => setSelected(choice.id)} aria-pressed={active} aria-label={`Selecionar opção ${choice.id}`} className="group absolute inset-0 h-full w-full text-left outline-none focus-visible:ring-2 focus-visible:ring-cyan-300">
+              <article key={choice.id} className={`relative aspect-[4/5] overflow-hidden rounded-xl bg-zinc-900 transition ${approved ? "ring-2 ring-emerald-400/80" : active ? "ring-2 ring-cyan-400 ring-offset-2 ring-offset-black" : ""}`}>
+                <button type="button" onClick={() => { if (approved) { setSelected(choice.id); setRequestStatus("approved"); setStep("unlock"); } else setSelected(choice.id); }} aria-pressed={active} aria-label={`Selecionar opção ${choice.id}`} className="group absolute inset-0 h-full w-full text-left outline-none focus-visible:ring-2 focus-visible:ring-cyan-300">
                   {choice.image ? <img src={choice.image} alt={choice.alt} draggable={false} onContextMenu={(event) => event.preventDefault()} className="pointer-events-none h-full w-full select-none object-cover [-webkit-touch-callout:none] transition duration-500 group-hover:scale-105" /> : <span className="absolute inset-0 flex items-center justify-center text-sm font-medium text-white/35">Foto ainda não cadastrada</span>}
                   <span className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/5 to-black/10" />
                   <span className="absolute bottom-3 left-3 text-lg font-bold tracking-wide text-white sm:bottom-4 sm:left-4 sm:text-2xl">{choice.title || choice.id}</span>
-                  {!active && <span className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-black/45 text-white shadow-lg backdrop-blur-sm"><Hand className="h-5 w-5 animate-bounce" /></span>}
-                  {active && <span className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-cyan-500 text-black shadow-lg"><Check className="h-5 w-5" /></span>}
+                  {!active && !approved && <svg viewBox="0 0 48 48" aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2 h-12 w-12 -translate-x-1/2 -translate-y-1/2 animate-[handPulse_1.25s_ease-in-out_infinite] text-white drop-shadow-[0_2px_8px_rgba(0,0,0,.75)]"><path d="M18.5 22.5V10.8a3.5 3.5 0 0 1 7 0v10.1-4.2a3.2 3.2 0 0 1 6.4 0v5.1-2.2a3 3 0 0 1 6 0v9.1c0 8-5.2 13.3-13.1 13.3h-2.1c-4.3 0-7.2-2-9.4-5.5l-5.1-8.1a3.4 3.4 0 0 1 5.7-3.7l4.6 5.2Z" fill="currentColor" fillOpacity=".88" stroke="rgba(0,0,0,.5)" strokeWidth="1.2" strokeLinejoin="round" /></svg>}
+                  {approved && <span className="absolute inset-x-2 bottom-2 flex items-center justify-center gap-2 rounded-xl bg-emerald-500 px-2 py-3 text-xs font-extrabold text-black shadow-lg sm:inset-x-3 sm:bottom-3 sm:text-sm"><Check className="h-4 w-4" /> FOTO LIBERADA</span>}
+                  {active && !approved && <span className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-cyan-500 text-black shadow-lg"><Check className="h-5 w-5" /></span>}
                 </button>
                 {active && <button type="button" onClick={confirmChoice} className="absolute bottom-3 left-3 right-3 z-10 rounded-full bg-cyan-400 px-3 py-3 text-sm font-bold text-black shadow-lg transition hover:bg-cyan-300 sm:bottom-4 sm:left-4 sm:right-4 sm:text-base">Confirmar escolha</button>}
               </article>
@@ -267,8 +271,8 @@ function Index() {
             <div className="relative h-[min(72dvh,780px)] w-[min(88vw,520px)] overflow-visible sm:h-[78dvh] sm:w-[min(72vw,560px)]">
               <div className="absolute -inset-[5px] rounded-[2.15rem] bg-white/[0.035] blur-md" />
               <div className="absolute inset-0 overflow-hidden rounded-[2rem] border border-white/15 bg-zinc-900 shadow-[0_25px_100px_rgba(0,0,0,0.8)]">
-                {chosen.image && <img src={chosen.image} alt={requestStatus === "approved" ? "Foto liberada" : "Prévia protegida da foto selecionada"} draggable={false} onContextMenu={(event) => event.preventDefault()} className={requestStatus === "approved" ? "pointer-events-none h-full w-full select-none object-cover [-webkit-touch-callout:none]" : "pointer-events-none h-full w-full scale-105 select-none object-cover blur-[10px] opacity-[0.22] [-webkit-touch-callout:none]"} />}
-                <div className="absolute inset-0 bg-black/25" />
+                {requestStatus === "approved" && chosen.id === "Tudo" ? <div className="absolute inset-0 grid grid-cols-2 gap-2 overflow-y-auto bg-black/80 p-3">{chosen.images.map((src, index) => <img key={`${src}-${index}`} src={src} alt={`Foto liberada ${index + 1}`} draggable={false} className="h-48 w-full rounded-xl object-cover" />)}</div> : chosen.image && <img src={chosen.image} alt={requestStatus === "approved" ? "Foto liberada" : "Prévia protegida da foto selecionada"} draggable={false} onContextMenu={(event) => event.preventDefault()} className={requestStatus === "approved" ? "pointer-events-none h-full w-full select-none object-cover [-webkit-touch-callout:none]" : "pointer-events-none h-full w-full scale-105 select-none object-cover blur-[10px] opacity-[0.22] [-webkit-touch-callout:none]"} />}
+                <div className={`absolute inset-0 ${requestStatus === "approved" && chosen.id === "Tudo" ? "pointer-events-none bg-transparent" : "bg-black/25"}`} />
                 {step === "loading" ? (
                   <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/15 text-center">
                     <p className="text-5xl font-semibold tracking-tight text-white drop-shadow-[0_3px_18px_rgba(0,0,0,0.8)] sm:text-6xl">{progress}%</p>
@@ -333,7 +337,7 @@ function Index() {
                 <>
                   <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-400/15 text-emerald-300"><Check className="h-6 w-6" /></div>
                   <h2 className="mt-4 text-2xl font-bold">Foto liberada!</h2>
-                  <p className="mt-2 text-sm text-white/65">Sua foto já está disponível acima. Aproveite!</p>
+                  <p className="mt-2 text-sm text-white/65">{chosen.id === "Tudo" ? `Todas as ${chosen.images.length} fotos liberadas já estão disponíveis acima.` : "Sua foto já está disponível acima. Aproveite!"}</p>
                 </>
               ) : (
                 <>
