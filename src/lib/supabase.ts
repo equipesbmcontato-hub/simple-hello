@@ -1,6 +1,6 @@
 export const SUPABASE_URL = "https://ornmkzqykjcnlbvtjeoj.supabase.co";
 export const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_CInxstoAAuip5qJ1PVE-Mg_mYShfUG7";
-export const ADMIN_EMAIL = "giovanaliizsuporte@gmail.com";
+export const ADMIN_EMAIL = "equipe.sbm.contato@gmail.com";
 export const MEDIA_BUCKET = "site-media";
 
 export function supabaseHeaders(token?: string) {
