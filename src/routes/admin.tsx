@@ -6,7 +6,7 @@ export const Route = createFileRoute("/admin")({ component: AdminPage });
 
 type Card = { id: string; title: string; image_path: string | null; image_url: string | null; alt_text: string; sort_order: number; is_active: boolean; checkout_url: string };
 type VisitorChoice = { id:number; first_name:string; last_name:string; card_id:string; created_at:string; status:"pending"|"approved"; request_key:string; approved_at:string|null };
-type Settings = { display_name: string; handle: string; following_count: string; followers_count: string; likes_count: string; profile_image_path: string | null; tiktok_profile_url: string; checkout_url: string };
+type Settings = { display_name: string; handle: string; following_count: string; followers_count: string; likes_count: string; profile_image_path: string | null; tiktok_profile_url: string; checkout_url: string; blur_percentage: number };
 type CardImage = { id:number; card_id:string; image_path:string; alt_text:string; sort_order:number; is_active:boolean };
 
 function AdminPage() {
@@ -17,7 +17,7 @@ function AdminPage() {
   const [cards, setCards] = useState<Card[]>([]);
   const [extraImages, setExtraImages] = useState<CardImage[]>([]);
   const [visitors, setVisitors] = useState<VisitorChoice[]>([]);
-  const [settings, setSettings] = useState<Settings>({ display_name:"Giovana Liiz", handle:"@giovanaliiz", following_count:"246", followers_count:"208 mil", likes_count:"1,6 mi", profile_image_path:null, tiktok_profile_url:"", checkout_url:"" });
+  const [settings, setSettings] = useState<Settings>({ display_name:"Giovana Liiz", handle:"@giovanaliiz", following_count:"246", followers_count:"208 mil", likes_count:"1,6 mi", profile_image_path:null, tiktok_profile_url:"", checkout_url:"", blur_percentage:80 });
   const [busy, setBusy] = useState(false);
 
   async function api(path: string, init: RequestInit = {}) {
@@ -191,6 +191,15 @@ function AdminPage() {
               </div>
               <div className="mt-4 flex flex-wrap items-center gap-4"><label className="cursor-pointer rounded-xl border border-white/15 px-4 py-3 text-sm">Trocar foto de perfil<input type="file" accept="image/*" className="hidden" onChange={e=>void uploadProfile(e.target.files?.[0])}/></label>{settings.profile_image_path&&<img src={publicUrl(settings.profile_image_path)} alt="Foto de perfil" className="h-16 w-16 rounded-full object-cover"/>}</div>
               <button disabled={busy} className="mt-5 rounded-xl bg-cyan-400 px-5 py-3 font-bold text-black disabled:opacity-50">Salvar perfil</button>
+            </form>
+            <form onSubmit={saveSettings} className="rounded-2xl border border-cyan-400/20 bg-cyan-400/[.04] p-5">
+              <h2 className="text-xl font-semibold">Desfoque geral das fotos</h2>
+              <p className="mt-1 text-sm text-white/50">Ajuste uma única porcentagem para todas as prévias do site. O padrão é 80%; fotos já liberadas aparecem sem desfoque.</p>
+              <div className="mt-5 flex items-center gap-4">
+                <input type="range" min="0" max="100" step="1" value={Math.max(0, Math.min(100, Number(settings.blur_percentage ?? 80)))} onChange={e=>setSettings(s=>({...s,blur_percentage:Number(e.target.value)}))} className="w-full accent-cyan-400"/>
+                <span className="min-w-14 text-right text-xl font-bold text-cyan-200">{settings.blur_percentage ?? 80}%</span>
+              </div>
+              <button disabled={busy} className="mt-4 rounded-xl bg-cyan-400 px-5 py-3 font-bold text-black disabled:opacity-50">Salvar desfoque geral</button>
             </form>
             <section className="rounded-2xl border border-white/10 bg-white/[.035] p-5">
               <h2 className="text-xl font-semibold">Fotos e nomes dos cards</h2>
