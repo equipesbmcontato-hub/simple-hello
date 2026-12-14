@@ -19,7 +19,9 @@ function Index() {
   const [progress, setProgress] = useState(0);
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
-  const [splashVisible, setSplashVisible] = useState(true);\n  const [requestKey, setRequestKey] = useState<string | null>(null);\n  const [requestStatus, setRequestStatus] = useState<"pending" | "approved" | null>(null);
+  const [splashVisible, setSplashVisible] = useState(true);
+  const [requestKey, setRequestKey] = useState<string | null>(null);
+  const [requestStatus, setRequestStatus] = useState<"pending" | "approved" | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -52,6 +54,55 @@ function Index() {
     void loadPublicContent();
     return () => { active = false; };
   }, []);
+
+  useEffect(() => {
+    const savedKey = localStorage.getItem("visitor_photo_request_key");
+    if (!savedKey) return;
+    let active = true;
+    setRequestKey(savedKey);
+    async function restoreRequest() {
+      try {
+        const response = await fetch(
+          SUPABASE_URL + "/rest/v1/visitor_choices?select=id,first_name,last_name,card_id,status,request_key&request_key=eq." + encodeURIComponent(savedKey),
+          { headers: { ...supabaseHeaders(), "x-request-key": savedKey } }
+        );
+        if (!response.ok) return;
+        const rows = await response.json();
+        if (!active || !rows[0]) return;
+        const request = rows[0];
+        setFirstName(request.first_name);
+        setLastName(request.last_name);
+        setSelected(request.card_id);
+        setRequestStatus(request.status);
+        setStep("unlock");
+      } catch (error) {
+        console.error("Não foi possível recuperar sua solicitação.", error);
+      }
+    }
+    void restoreRequest();
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    if (!requestKey) return;
+    let active = true;
+    async function refreshRequest() {
+      try {
+        const response = await fetch(
+          SUPABASE_URL + "/rest/v1/visitor_choices?select=status&request_key=eq." + encodeURIComponent(requestKey),
+          { headers: { ...supabaseHeaders(), "x-request-key": requestKey } }
+        );
+        if (!response.ok) return;
+        const rows = await response.json();
+        if (active && rows[0]) setRequestStatus(rows[0].status);
+      } catch (error) {
+        console.error("Não foi possível atualizar o status da solicitação.", error);
+      }
+    }
+    void refreshRequest();
+    const timer = window.setInterval(refreshRequest, 5000);
+    return () => { active = false; window.clearInterval(timer); };
+  }, [requestKey]);
 
   useEffect(() => {
     if (step !== "loading") return;
