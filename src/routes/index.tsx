@@ -141,14 +141,14 @@ function Index() {
               <span className="absolute bottom-0 right-0 h-6 w-6 rounded-full border-[3px] border-black bg-green-500 sm:h-10 sm:w-10 sm:border-4" />
             </div>
           </div>
-          <div className="mt-6 grid w-full grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2 sm:mt-6 sm:gap-4">
+          <div className="mt-6 grid w-full grid-cols-[minmax(0,1fr)_112px_48px] items-center gap-2 sm:mt-6 sm:grid-cols-[minmax(0,1fr)_220px_64px] sm:gap-3">
             <button type="button" onClick={() => {
               const url = profile.tiktok_profile_url?.trim();
               if (url && (url.startsWith("https://www.tiktok.com/") || url.startsWith("https://tiktok.com/"))) window.location.assign(url);
               else window.alert("O link do perfil do TikTok ainda não foi configurado.");
-            }} className="flex min-h-[56px] w-full items-center justify-center rounded-full bg-[#202020] px-5 text-lg font-bold text-white transition hover:bg-[#292929] sm:min-h-[82px] sm:px-8 sm:text-3xl">Mensagem</button>
-            <div aria-hidden="true" className="flex min-h-[56px] items-center justify-center gap-1 rounded-full bg-[#202020] px-4 text-base font-bold text-white sm:min-h-[82px] sm:px-7 sm:text-2xl">Amigos <ChevronDown className="h-4 w-4 fill-white sm:h-5 sm:w-5" /></div>
-            <div aria-hidden="true" className="flex min-h-[56px] min-w-[56px] items-center justify-center rounded-full bg-[#202020] px-3 text-white sm:min-h-[82px] sm:min-w-[82px]"><UserPlus className="h-6 w-6 sm:h-8 sm:w-8" /></div>
+            }} className="flex h-12 w-full items-center justify-center rounded-full bg-[#202020] px-4 text-base font-bold text-white transition hover:bg-[#292929] sm:h-16 sm:px-8 sm:text-2xl">Mensagem</button>
+            <div aria-hidden="true" className="flex h-12 items-center justify-center gap-1 rounded-full bg-[#202020] px-2 text-sm font-bold text-white sm:h-16 sm:px-5 sm:text-xl">Amigos <ChevronDown className="h-4 w-4 fill-white sm:h-5 sm:w-5" /></div>
+            <div aria-hidden="true" className="flex h-12 w-12 items-center justify-center rounded-full bg-[#202020] text-white sm:h-16 sm:w-16"><UserPlus className="h-5 w-5 sm:h-7 sm:w-7" /></div>
           </div>
           <div className="mt-7 text-center">
             <h2 className="text-lg font-semibold sm:text-2xl">Escolha sua opção</h2>
