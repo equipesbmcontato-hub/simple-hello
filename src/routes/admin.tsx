@@ -4,7 +4,7 @@ import { ADMIN_EMAIL, MEDIA_BUCKET, SUPABASE_URL, supabaseHeaders } from "../lib
 
 export const Route = createFileRoute("/admin")({ component: AdminPage });
 
-type Card = { id: string; title: string; image_path: string | null; image_url: string | null; alt_text: string; sort_order: number; is_active: boolean };
+type Card = { id: string; title: string; image_path: string | null; image_url: string | null; alt_text: string; sort_order: number; is_active: boolean; checkout_url: string };
 type VisitorChoice = { id:number; first_name:string; last_name:string; card_id:string; created_at:string; status:"pending"|"approved"; request_key:string; approved_at:string|null };
 type Settings = { display_name: string; handle: string; following_count: string; followers_count: string; likes_count: string; profile_image_path: string | null; tiktok_profile_url: string; checkout_url: string };
 type CardImage = { id:number; card_id:string; image_path:string; alt_text:string; sort_order:number; is_active:boolean };
@@ -115,7 +115,7 @@ function AdminPage() {
   async function saveCard(card: Card) {
     setBusy(true);
     try {
-      await api(`site_cards?id=eq.${encodeURIComponent(card.id)}`, { method:"PATCH", headers:{Prefer:"return=minimal"}, body:JSON.stringify({title:card.title,alt_text:card.alt_text,is_active:card.is_active,sort_order:card.sort_order,image_path:card.image_path,image_url:card.image_url}) });
+      await api(`site_cards?id=eq.${encodeURIComponent(card.id)}`, { method:"PATCH", headers:{Prefer:"return=minimal"}, body:JSON.stringify({title:card.title,alt_text:card.alt_text,is_active:card.is_active,sort_order:card.sort_order,image_path:card.image_path,image_url:card.image_url,checkout_url:card.checkout_url || ""}) });
       setStatus(`Card ${card.id} atualizado.`);
     } catch(error) { setStatus(error instanceof Error ? error.message : "Erro ao salvar card."); }
     finally { setBusy(false); }
@@ -186,10 +186,6 @@ function AdminPage() {
               <h2 className="text-xl font-semibold">Perfil e informações</h2>
               <label className="mt-4 block text-sm text-white/65">Link do perfil do TikTok (botão Mensagem)<input type="url" value={settings.tiktok_profile_url || ""} onChange={e=>setSettings(s=>({...s,tiktok_profile_url:e.target.value}))} placeholder="https://www.tiktok.com/@seuperfil" className="mt-2 w-full rounded-xl border border-white/15 bg-black px-3 py-3 text-white outline-none focus:border-cyan-400"/></label>
               <p className="mt-2 text-xs text-white/40">Ao tocar em Mensagem, a pessoa será direcionada para esse perfil no TikTok.</p>
-              <label className="mt-4 block text-sm text-white/65">Link externo de pagamento / checkout
-                <input type="url" value={settings.checkout_url || ""} onChange={e=>setSettings(s=>({...s,checkout_url:e.target.value}))} placeholder="https://..." className="mt-2 w-full rounded-xl border border-white/15 bg-black px-3 py-3 text-white outline-none focus:border-cyan-400"/>
-              </label>
-              <p className="mt-2 text-xs text-white/40">Depois de salvar, esse endereço será aberto quando a pessoa tocar em “Continuar para pagamento”.</p>
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
                 {([["display_name","Nome do perfil"],["handle","Usuário"],["following_count","Seguindo"],["followers_count","Seguidores"],["likes_count","Curtidas"]] as const).map(([key,label])=><label key={key} className="text-sm text-white/65">{label}<input value={settings[key]} onChange={e=>setSettings(s=>({...s,[key]:e.target.value}))} className="mt-2 w-full rounded-xl border border-white/15 bg-black px-3 py-3 text-white outline-none focus:border-cyan-400"/></label>)}
               </div>
@@ -204,6 +200,10 @@ function AdminPage() {
                   {(card.image_path||card.image_url)&&<img src={card.image_path?publicUrl(card.image_path):card.image_url||""} alt={card.alt_text} className="mb-3 aspect-[4/3] w-full rounded-lg object-cover"/>}
                   <label className="block text-sm text-white/65">Nome do card<input value={card.title} onChange={e=>setCards(rows=>rows.map(c=>c.id===card.id?{...c,title:e.target.value}:c))} className="mt-2 w-full rounded-lg border border-white/15 bg-black px-3 py-2 text-white"/></label>
                   <label className="mt-3 block cursor-pointer rounded-lg border border-white/15 px-3 py-2 text-center text-sm">Enviar nova foto ou vídeo<input type="file" accept="image/*,video/mp4,video/webm" className="hidden" onChange={e=>void uploadCardImage(card.id,e.target.files?.[0])}/></label>
+                  <label className="mt-3 block text-sm text-white/65">Link de checkout desta opção
+                    <input type="url" value={card.checkout_url || ""} onChange={e=>setCards(rows=>rows.map(c=>c.id===card.id?{...c,checkout_url:e.target.value}:c))} placeholder="https://link-de-pagamento..." className="mt-2 w-full rounded-lg border border-white/15 bg-black px-3 py-3 text-white outline-none focus:border-cyan-400"/>
+                  </label>
+                  <p className="mt-1 text-xs text-white/40">Este link será usado somente para a opção {card.title || card.id}.</p>
                   {card.id === "Tudo" && <div className="mt-4 rounded-lg border border-emerald-400/20 bg-emerald-400/5 p-3"><p className="text-sm font-semibold text-emerald-200">Galeria da opção Tudo</p><p className="mt-1 text-xs text-white/50">{extraImages.filter(item=>item.card_id==="Tudo").length} fotos adicionais cadastradas.</p><label className="mt-3 block cursor-pointer rounded-lg border border-emerald-300/30 px-3 py-2 text-center text-sm text-emerald-100">Adicionar várias fotos<input type="file" accept="image/*" multiple className="hidden" onChange={e=>void uploadExtraImages(card.id,e.target.files)}/></label>{extraImages.filter(item=>item.card_id==="Tudo").map(item=><div key={item.id} className="mt-2 flex items-center gap-2"><img src={publicUrl(item.image_path)} alt={item.alt_text} className="h-12 w-12 rounded-md object-cover"/><span className="min-w-0 truncate text-xs text-white/60">{item.alt_text || "Foto adicional"}</span></div>)}</div>}
                   <label className="mt-3 flex items-center gap-2 text-sm text-white/65"><input type="checkbox" checked={card.is_active} onChange={e=>setCards(rows=>rows.map(c=>c.id===card.id?{...c,is_active:e.target.checked}:c))}/> Exibir no site</label>
                   <button disabled={busy} onClick={()=>void saveCard(card)} className="mt-3 w-full rounded-lg bg-white px-3 py-2 text-sm font-bold text-black">Salvar card</button>
