@@ -34,7 +34,7 @@ function Index() {
         }
         return next;
       });
-    }, 50);
+    }, 25);
     return () => window.clearInterval(timer);
   }, [step]);
 
@@ -139,7 +139,7 @@ function Index() {
               {step === "loading" && (
                 <svg className="pointer-events-none absolute -inset-[5px] h-[calc(100%+10px)] w-[calc(100%+10px)] overflow-visible" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
                   <rect x="1.5" y="1.5" width="97" height="97" rx="8" fill="none" stroke="rgba(255,255,255,0.12)" strokeWidth="1.2" vectorEffect="non-scaling-stroke" />
-                  <rect x="1.5" y="1.5" width="97" height="97" rx="8" fill="none" stroke="url(#photoProgressGradient)" strokeWidth="2.8" strokeLinecap="round" pathLength="100" strokeDasharray={`${progress} 100`} strokeDashoffset="0" vectorEffect="non-scaling-stroke" style={{ transition: "stroke-dasharray 90ms linear" }} />
+                  <path d="M 50 1.5 H 91.5 Q 98.5 1.5 98.5 8.5 V 91.5 Q 98.5 98.5 91.5 98.5 H 8.5 Q 1.5 98.5 1.5 91.5 V 8.5 Q 1.5 1.5 8.5 1.5 H 50" fill="none" stroke="url(#photoProgressGradient)" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" pathLength="100" strokeDasharray={`${progress} ${100 - progress}`} strokeDashoffset="0" vectorEffect="non-scaling-stroke" style={{ transition: "stroke-dasharray 35ms linear" }} />
                   <defs>
                     <linearGradient id="photoProgressGradient" x1="0%" y1="0%" x2="100%" y2="100%">
                       <stop offset="0%" stopColor="#38bdf8" />
