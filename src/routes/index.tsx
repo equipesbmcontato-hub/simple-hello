@@ -91,7 +91,12 @@ function Index() {
   const chosen = choices.find((choice) => choice.id === selected);
 
   return (
-    <main className="min-h-screen bg-black px-4 pb-14 pt-7 text-white sm:px-6 sm:pt-10">
+    <main
+      onContextMenu={(event) => event.preventDefault()}
+      onDragStart={(event) => event.preventDefault()}
+      className="min-h-screen bg-black px-4 pb-14 pt-7 text-white sm:px-6 sm:pt-10"
+      style={{ WebkitTouchCallout: "none", WebkitUserSelect: "none", userSelect: "none" }}
+    >
       <div className="mx-auto w-full max-w-4xl">
         <header className="border-b border-white/10 pb-7">
           <div className="mb-4 flex justify-end"><Link to="/admin" aria-label="Área administrativa" className="rounded-full border border-white/10 p-2 text-white/35 transition hover:border-cyan-300/50 hover:text-cyan-300"><Settings className="h-4 w-4" /></Link></div>
@@ -107,7 +112,7 @@ function Index() {
             </div>
             <div className="relative mr-1 shrink-0 rounded-full bg-gradient-to-br from-sky-400 via-cyan-400 to-teal-300 p-[3px] sm:mr-2 sm:p-[4px]">
               <div className="rounded-full bg-black p-[3px] sm:p-[4px]">
-                {profile.profile_image_path ? <img src={SUPABASE_URL + "/storage/v1/object/public/site-media/" + profile.profile_image_path} alt="Foto de perfil" className="h-[88px] w-[88px] rounded-full object-cover sm:h-44 sm:w-44" /> : <div className="flex h-[88px] w-[88px] items-center justify-center rounded-full bg-zinc-900 text-xs text-white/35 sm:h-44 sm:w-44">Sem foto</div>}
+                {profile.profile_image_path ? <img src={SUPABASE_URL + "/storage/v1/object/public/site-media/" + profile.profile_image_path} alt="Foto de perfil" draggable={false} onContextMenu={(event) => event.preventDefault()} className="pointer-events-none h-[88px] w-[88px] select-none rounded-full object-cover [-webkit-touch-callout:none] sm:h-44 sm:w-44" /> : <div className="flex h-[88px] w-[88px] items-center justify-center rounded-full bg-zinc-900 text-xs text-white/35 sm:h-44 sm:w-44">Sem foto</div>}
               </div>
               <span className="absolute bottom-0 right-0 h-6 w-6 rounded-full border-[3px] border-black bg-green-500 sm:h-10 sm:w-10 sm:border-4" />
             </div>
@@ -125,7 +130,7 @@ function Index() {
             return (
               <article key={choice.id} className={`relative aspect-[4/5] overflow-hidden rounded-xl bg-zinc-900 transition ${active ? "ring-2 ring-cyan-400 ring-offset-2 ring-offset-black" : ""}`}>
                 <button type="button" onClick={() => setSelected(choice.id)} aria-pressed={active} aria-label={`Selecionar opção ${choice.id}`} className="group absolute inset-0 h-full w-full text-left outline-none focus-visible:ring-2 focus-visible:ring-cyan-300">
-                  {choice.image ? <img src={choice.image} alt={choice.alt} className="h-full w-full object-cover transition duration-500 group-hover:scale-105" /> : <span className="absolute inset-0 flex items-center justify-center text-sm font-medium text-white/35">Foto ainda não cadastrada</span>}
+                  {choice.image ? <img src={choice.image} alt={choice.alt} draggable={false} onContextMenu={(event) => event.preventDefault()} className="pointer-events-none h-full w-full select-none object-cover [-webkit-touch-callout:none] transition duration-500 group-hover:scale-105" /> : <span className="absolute inset-0 flex items-center justify-center text-sm font-medium text-white/35">Foto ainda não cadastrada</span>}
                   <span className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/5 to-black/10" />
                   <span className="absolute bottom-3 left-3 text-lg font-bold tracking-wide text-white sm:bottom-4 sm:left-4 sm:text-2xl">{choice.title || choice.id}</span>
                   {!active && <span className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-black/45 text-white shadow-lg backdrop-blur-sm"><Hand className="h-5 w-5 animate-bounce" /></span>}
@@ -153,7 +158,7 @@ function Index() {
             <div className="relative h-[min(72dvh,780px)] w-[min(88vw,520px)] overflow-visible sm:h-[78dvh] sm:w-[min(72vw,560px)]">
               <div className="absolute -inset-[5px] rounded-[2.15rem] bg-white/[0.035] blur-md" />
               <div className="absolute inset-0 overflow-hidden rounded-[2rem] border border-white/15 bg-zinc-900 shadow-[0_25px_100px_rgba(0,0,0,0.8)]">
-                {chosen.image && <img src={chosen.image} alt="Prévia protegida da foto selecionada" className="h-full w-full scale-105 object-cover blur-[10px] opacity-[0.22]" />}
+                {chosen.image && <img src={chosen.image} alt="Prévia protegida da foto selecionada" draggable={false} onContextMenu={(event) => event.preventDefault()} className="pointer-events-none h-full w-full scale-105 select-none object-cover blur-[10px] opacity-[0.22] [-webkit-touch-callout:none]" />}
                 <div className="absolute inset-0 bg-black/25" />
                 {step === "loading" ? (
                   <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/15 text-center">
