@@ -310,7 +310,7 @@ function Index() {
             <form onSubmit={submitName} className="absolute bottom-[max(4vh,24px)] left-1/2 z-40 w-[min(88vw,390px)] -translate-x-1/2 rounded-[1.75rem] border border-white/15 bg-[#101010]/85 p-5 shadow-[0_20px_80px_rgba(0,0,0,0.85)] backdrop-blur-2xl sm:bottom-1/2 sm:translate-y-1/2 sm:p-7">
               <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-white/25 sm:hidden" />
               <h2 className="text-center text-xl font-bold">Só mais uma coisinha!</h2>
-              <p className="mt-2 text-center text-sm text-white/60">Informe seu nome e sobrenome para continuar.</p>
+              <p className="mt-2 text-center text-sm text-white/60">Informe seu nome e sobrenome apenas uma vez. Eles ficarão salvos neste navegador para suas próximas escolhas.</p>
               <label className="mt-5 block text-left text-sm font-medium text-white/80">Nome</label>
               <input required autoComplete="given-name" value={firstName} onChange={(event) => setFirstName(event.target.value)} placeholder="Seu nome" className="mt-2 w-full rounded-xl border border-white/15 bg-white/5 px-4 py-3.5 text-white outline-none transition placeholder:text-white/30 focus:border-cyan-400" />
               <label className="mt-4 block text-left text-sm font-medium text-white/80">Sobrenome</label>
