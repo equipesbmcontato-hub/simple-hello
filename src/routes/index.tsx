@@ -19,7 +19,7 @@ function Index() {
   const [progress, setProgress] = useState(0);
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
-  const [splashVisible, setSplashVisible] = useState(true);
+  const [splashVisible, setSplashVisible] = useState(true);\n  const [requestKey, setRequestKey] = useState<string | null>(null);\n  const [requestStatus, setRequestStatus] = useState<"pending" | "approved" | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -80,18 +80,37 @@ function Index() {
     event.preventDefault();
     if (!firstName.trim() || !lastName.trim() || !selected) return;
     try {
-      await fetch(SUPABASE_URL + "/rest/v1/visitor_choices", {
+      const key = crypto.randomUUID();
+      const response = await fetch(SUPABASE_URL + "/rest/v1/visitor_choices", {
         method: "POST",
-        headers: { ...supabaseHeaders(), Prefer: "return=minimal" },
-        body: JSON.stringify({ first_name: firstName.trim(), last_name: lastName.trim(), card_id: selected }),
+        headers: { ...supabaseHeaders(), Prefer: "return=minimal", "x-request-key": key },
+        body: JSON.stringify({
+          first_name: firstName.trim(),
+          last_name: lastName.trim(),
+          card_id: selected,
+          request_key: key,
+          status: "pending",
+        }),
       });
-    } catch (error) { console.error("Não foi possível registrar a escolha.", error); }
-    setStep("preview");
+      if (!response.ok) throw new Error("Não foi possível registrar sua solicitação. Tente novamente.");
+      localStorage.setItem("visitor_photo_request_key", key);
+      setRequestKey(key);
+      setRequestStatus("pending");
+      setStep("preview");
+    } catch (error) {
+      console.error("Não foi possível registrar a escolha.", error);
+      window.alert(error instanceof Error ? error.message : "Não foi possível registrar sua solicitação.");
+    }
   }
 
   function openCheckout() {
-    if (CHECKOUT_URL) window.location.assign(CHECKOUT_URL);
-    else window.alert("O link externo do checkout ainda será cadastrado.");
+    setStep("unlock");
+    const checkoutUrl = profile.checkout_url?.trim() || CHECKOUT_URL;
+    if (checkoutUrl && /^https:\/\//i.test(checkoutUrl)) {
+      window.location.assign(checkoutUrl);
+    } else {
+      window.alert("O link de pagamento ainda não foi configurado na área administrativa. Sua solicitação ficou salva como aguardando liberação.");
+    }
   }
 
   const chosen = choices.find((choice) => choice.id === selected);
@@ -191,14 +210,14 @@ function Index() {
             <div className="relative h-[min(72dvh,780px)] w-[min(88vw,520px)] overflow-visible sm:h-[78dvh] sm:w-[min(72vw,560px)]">
               <div className="absolute -inset-[5px] rounded-[2.15rem] bg-white/[0.035] blur-md" />
               <div className="absolute inset-0 overflow-hidden rounded-[2rem] border border-white/15 bg-zinc-900 shadow-[0_25px_100px_rgba(0,0,0,0.8)]">
-                {chosen.image && <img src={chosen.image} alt="Prévia protegida da foto selecionada" draggable={false} onContextMenu={(event) => event.preventDefault()} className="pointer-events-none h-full w-full scale-105 select-none object-cover blur-[10px] opacity-[0.22] [-webkit-touch-callout:none]" />}
+                {chosen.image && <img src={chosen.image} alt={requestStatus === "approved" ? "Foto liberada" : "Prévia protegida da foto selecionada"} draggable={false} onContextMenu={(event) => event.preventDefault()} className={requestStatus === "approved" ? "pointer-events-none h-full w-full select-none object-cover [-webkit-touch-callout:none]" : "pointer-events-none h-full w-full scale-105 select-none object-cover blur-[10px] opacity-[0.22] [-webkit-touch-callout:none]"} />}
                 <div className="absolute inset-0 bg-black/25" />
                 {step === "loading" ? (
                   <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/15 text-center">
                     <p className="text-5xl font-semibold tracking-tight text-white drop-shadow-[0_3px_18px_rgba(0,0,0,0.8)] sm:text-6xl">{progress}%</p>
                     <p className="mt-3 text-xs font-semibold uppercase tracking-[0.22em] text-white/75 sm:text-sm">Carregando escolha</p>
                   </div>
-                ) : (
+                ) : requestStatus === "approved" ? null : (
                   <div className="absolute inset-0 flex items-center justify-center">
                     <div className="rounded-full border border-white/20 bg-black/40 p-5 shadow-2xl backdrop-blur-2xl">
                       <LockKeyhole className="h-9 w-9 text-white/75" />
@@ -252,12 +271,22 @@ function Index() {
           )}
 
           {step === "unlock" && (
-            <div className="absolute bottom-[max(7vh,42px)] left-1/2 z-40 w-[min(88vw,390px)] -translate-x-1/2 rounded-[1.75rem] border border-white/15 bg-[#101010]/85 p-6 text-center shadow-[0_20px_80px_rgba(0,0,0,0.85)] backdrop-blur-2xl animate-[fadeIn_.35s_ease-out]">
-              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-400/15 text-emerald-300"><Check className="h-6 w-6" /></div>
-              <h2 className="mt-4 text-2xl font-bold">Sua foto está reservada!</h2>
-              <p className="mt-2 text-sm text-white/60">Para liberar o acesso à foto, continue pelo botão abaixo.</p>
-              <button type="button" onClick={openCheckout} className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-cyan-400 px-5 py-4 font-bold text-black transition hover:bg-cyan-300"><LockKeyhole className="h-5 w-5" /> Liberar foto</button>
-              {!CHECKOUT_URL && <p className="mt-3 text-xs text-white/35">O link externo será conectado aqui quando você cadastrar o checkout.</p>}
+            <div className="absolute bottom-[max(7vh,42px)] left-1/2 z-40 w-[min(88vw,390px)] -translate-x-1/2 rounded-[1.75rem] border border-white/15 bg-[#101010]/90 p-6 text-center shadow-[0_20px_80px_rgba(0,0,0,0.85)] backdrop-blur-2xl animate-[fadeIn_.35s_ease-out]">
+              {requestStatus === "approved" ? (
+                <>
+                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-400/15 text-emerald-300"><Check className="h-6 w-6" /></div>
+                  <h2 className="mt-4 text-2xl font-bold">Foto liberada!</h2>
+                  <p className="mt-2 text-sm text-white/65">Sua foto já está disponível acima. Aproveite!</p>
+                </>
+              ) : (
+                <>
+                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-amber-400/15 text-amber-300"><LockKeyhole className="h-6 w-6" /></div>
+                  <h2 className="mt-4 text-2xl font-bold">Aguardando liberação</h2>
+                  <p className="mt-2 text-sm text-white/65">Olá, {firstName.trim()}! Sua solicitação está registrada. Assim que a liberação for confirmada, a foto aparecerá aqui automaticamente.</p>
+                  <p className="mt-3 text-xs font-semibold text-amber-200/80">Não feche esta aba. Se sair, sua solicitação ficará salva neste dispositivo.</p>
+                  <button type="button" onClick={openCheckout} className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-cyan-400 px-5 py-4 font-bold text-black transition hover:bg-cyan-300"><LockKeyhole className="h-5 w-5" /> Continuar para pagamento</button>
+                </>
+              )}
             </div>
           )}
           <p className="absolute bottom-2 left-0 right-0 z-30 text-center text-[9px] tracking-[0.2em] text-white/25">PRÉVIA PROTEGIDA</p>
