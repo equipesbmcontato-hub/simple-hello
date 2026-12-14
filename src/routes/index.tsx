@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { Check, ChevronDown } from "lucide-react";
+import { Check, ChevronDown, Hand } from "lucide-react";
 
 export const Route = createFileRoute("/")({
   component: Index,
@@ -31,92 +31,111 @@ const choices = [
 
 function Index() {
   const [selected, setSelected] = useState<string | null>(null);
+  const [confirmed, setConfirmed] = useState<string | null>(null);
+
+  function choose(id: string) {
+    setSelected(id);
+    setConfirmed(null);
+  }
 
   return (
-    <main className="min-h-screen bg-black px-4 pb-14 pt-8 text-white sm:px-6">
-      <div className="mx-auto w-full max-w-3xl">
+    <main className="min-h-screen bg-black px-4 pb-14 pt-7 text-white sm:px-6 sm:pt-10">
+      <div className="mx-auto w-full max-w-4xl">
         <header className="border-b border-white/10 pb-7">
-          <div className="flex items-center gap-5 sm:gap-8">
-            <div className="shrink-0 rounded-full bg-gradient-to-tr from-yellow-400 via-pink-500 to-purple-600 p-[3px]">
-              <div className="rounded-full bg-black p-[3px]">
+          <div className="flex items-center justify-between gap-4 sm:gap-8">
+            <div className="min-w-0 flex-1">
+              <h1 className="text-3xl font-bold leading-tight tracking-tight sm:text-5xl">Giovana Liiz</h1>
+              <p className="mt-1 text-base font-semibold text-white/55 sm:text-2xl">@giovanaliiz</p>
+              <div className="mt-5 grid max-w-[490px] grid-cols-3 gap-3 sm:mt-8 sm:gap-7">
+                <div>
+                  <p className="text-xl font-semibold sm:text-3xl">246</p>
+                  <p className="text-xs text-white/55 sm:text-lg">Seguindo</p>
+                </div>
+                <div>
+                  <p className="text-xl font-semibold sm:text-3xl">208 mil</p>
+                  <p className="text-xs text-white/55 sm:text-lg">Seguidores</p>
+                </div>
+                <div>
+                  <p className="text-xl font-semibold sm:text-3xl">1,6 mi</p>
+                  <p className="text-xs text-white/55 sm:text-lg">Curtidas</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="relative mr-1 shrink-0 rounded-full bg-gradient-to-br from-sky-400 via-cyan-400 to-teal-300 p-[3px] sm:mr-2 sm:p-[4px]">
+              <div className="rounded-full bg-black p-[3px] sm:p-[4px]">
                 <img
-                  src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=240&h=240&fit=crop&crop=faces&auto=format&q=85"
-                  alt="Foto de perfil provisória"
-                  className="h-24 w-24 rounded-full object-cover sm:h-32 sm:w-32"
+                  src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300&h=300&fit=crop&crop=faces&auto=format&q=85"
+                  alt="Foto de perfil provisória de Giovana Liiz"
+                  className="h-[88px] w-[88px] rounded-full object-cover sm:h-44 sm:w-44"
                 />
               </div>
-            </div>
-            <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-xl font-normal tracking-tight sm:text-2xl">giovanaliiz</h1>
-                <span className="rounded-md border border-white/20 px-2 py-1 text-xs text-white/75">Perfil</span>
-              </div>
-              <p className="mt-1 text-sm text-white/65">Giovana Liiz</p>
-              <div className="mt-4 hidden items-center gap-7 text-sm sm:flex">
-                <p><strong className="font-semibold text-white">4</strong> opções</p>
-                <p><strong className="font-semibold text-white">B · BCT</strong></p>
-                <p><strong className="font-semibold text-white">PTIN · Tudo</strong></p>
-              </div>
+              <span className="absolute bottom-0 right-0 h-6 w-6 rounded-full border-[3px] border-black bg-green-500 sm:h-10 sm:w-10 sm:border-4" />
             </div>
           </div>
-          <div className="mt-5 grid grid-cols-3 border-y border-white/10 py-3 text-center text-xs sm:hidden">
-            <p><strong className="block text-sm text-white">4</strong><span className="text-white/55">opções</span></p>
-            <p><strong className="block text-sm text-white">B · BCT</strong><span className="text-white/55">categorias</span></p>
-            <p><strong className="block text-sm text-white">PTIN · Tudo</strong><span className="text-white/55">categorias</span></p>
-          </div>
-          <div className="mt-5">
-            <h2 className="text-sm font-semibold">Escolha sua opção</h2>
-            <p className="mt-1 text-sm text-white/55">Toque em uma foto para selecionar.</p>
+
+          <div className="mt-7 text-center">
+            <h2 className="text-lg font-semibold sm:text-2xl">Escolha sua opção</h2>
+            <p className="mt-1 text-sm text-white/60 sm:text-base">Toque em uma foto para escolher</p>
+            <ChevronDown className="mx-auto mt-2 h-6 w-6 animate-bounce text-cyan-300" />
           </div>
         </header>
 
-        <section aria-label="Opções disponíveis" className="mt-5 grid grid-cols-2 gap-2 sm:gap-3">
+        <section aria-label="Opções disponíveis" className="mt-5 grid grid-cols-2 gap-2 sm:mt-7 sm:gap-4">
           {choices.map((choice) => {
             const active = selected === choice.id;
             return (
-              <button
+              <article
                 key={choice.id}
-                type="button"
-                onClick={() => setSelected(active ? null : choice.id)}
-                aria-pressed={active}
-                className={`group relative aspect-[4/5] overflow-hidden bg-zinc-900 text-left outline-none ring-offset-2 ring-offset-black transition focus-visible:ring-2 focus-visible:ring-pink-500 ${active ? "ring-2 ring-pink-500" : ""}`}
+                className={`relative aspect-[4/5] overflow-hidden rounded-xl bg-zinc-900 transition ${active ? "ring-2 ring-cyan-400 ring-offset-2 ring-offset-black" : ""}`}
               >
-                <img
-                  src={choice.image}
-                  alt={choice.alt}
-                  className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
-                <span className="absolute bottom-3 left-3 text-lg font-semibold tracking-wide text-white sm:bottom-4 sm:left-4 sm:text-xl">
-                  {choice.id}
-                </span>
-                {active && (
-                  <span className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-pink-600 text-white shadow-lg">
-                    <Check className="h-5 w-5" />
+                <button
+                  type="button"
+                  onClick={() => choose(choice.id)}
+                  aria-pressed={active}
+                  aria-label={`Selecionar opção ${choice.id}`}
+                  className="group absolute inset-0 h-full w-full text-left outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
+                >
+                  <img
+                    src={choice.image}
+                    alt={choice.alt}
+                    className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                  />
+                  <span className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/5 to-black/10" />
+                  <span className="absolute bottom-3 left-3 text-lg font-bold tracking-wide text-white sm:bottom-4 sm:left-4 sm:text-2xl">
+                    {choice.id}
                   </span>
+                  {!active && (
+                    <span className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-black/45 text-white shadow-lg backdrop-blur-sm">
+                      <Hand className="h-5 w-5 animate-bounce" />
+                    </span>
+                  )}
+                  {active && (
+                    <span className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-cyan-500 text-black shadow-lg">
+                      <Check className="h-5 w-5" />
+                    </span>
+                  )}
+                </button>
+
+                {active && (
+                  <button
+                    type="button"
+                    onClick={() => setConfirmed(choice.id)}
+                    className="absolute bottom-3 left-3 right-3 z-10 rounded-full bg-cyan-400 px-3 py-3 text-sm font-bold text-black shadow-lg transition hover:bg-cyan-300 sm:bottom-4 sm:left-4 sm:right-4 sm:text-base"
+                  >
+                    {confirmed === choice.id ? "Escolha confirmada ✓" : "Confirmar escolha"}
+                  </button>
                 )}
-              </button>
+              </article>
             );
           })}
         </section>
 
-        {selected && (
-          <div className="mt-5 flex items-center justify-between gap-3 border border-white/15 bg-zinc-950 px-4 py-3">
-            <p className="text-sm text-white/80">Selecionado: <strong className="text-white">{selected}</strong></p>
-            <button
-              type="button"
-              onClick={() => setSelected(null)}
-              className="text-xs font-medium text-white/60 underline underline-offset-4 transition hover:text-white"
-            >
-              Limpar
-            </button>
-          </div>
+        {confirmed && (
+          <p role="status" className="mt-5 text-center text-sm font-medium text-cyan-300">
+            Você confirmou a opção {confirmed}.
+          </p>
         )}
-
-        <footer className="mt-8 flex items-center justify-center gap-1 text-xs text-white/35">
-          <ChevronDown className="h-3.5 w-3.5" />
-          <span>Escolha uma foto para continuar</span>
-        </footer>
       </div>
     </main>
   );
