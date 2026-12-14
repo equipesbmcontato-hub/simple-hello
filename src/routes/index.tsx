@@ -7,12 +7,12 @@ import { SUPABASE_URL, supabaseHeaders } from "../lib/supabase";
 export const Route = createFileRoute("/")({ component: Index });
 
 // Cadastre aqui o endereço externo do checkout.
-const CHECKOUT_URL = "";
+
 
 type Step = "gallery" | "loading" | "name" | "preview" | "unlock";
 
 function Index() {
-  const [choices, setChoices] = useState<Array<{ id: string; title: string; image: string; alt: string; images: string[] }>>([]);
+  const [choices, setChoices] = useState<Array<{ id: string; title: string; image: string; alt: string; images: string[]; checkout_url: string }>>([]);
   const [profile, setProfile] = useState({ display_name: "Giovana Liiz", handle: "@giovanaliiz", following_count: "246", followers_count: "208 mil", likes_count: "1,6 mi", profile_image_path: null as string | null, tiktok_profile_url: "", checkout_url: "" });
   const [selected, setSelected] = useState<string | null>(null);
   const [step, setStep] = useState<Step>("gallery");
@@ -47,7 +47,7 @@ function Index() {
           if (active) setChoices(rows.map((card: any) => {
             const extras = imageRows.filter((item: any) => item.card_id === card.id).map((item: any) => SUPABASE_URL + "/storage/v1/object/public/site-media/" + item.image_path);
             const cover = card.image_path ? SUPABASE_URL + "/storage/v1/object/public/site-media/" + card.image_path : (card.image_url || "");
-            return { id: card.id, title: card.title, image: cover, alt: card.alt_text || card.title, images: card.id === "Tudo" ? [...(cover ? [cover] : []), ...extras] : (cover ? [cover] : []) };
+            return { id: card.id, title: card.title, image: cover, alt: card.alt_text || card.title, images: card.id === "Tudo" ? [...(cover ? [cover] : []), ...extras] : (cover ? [cover] : []), checkout_url: card.checkout_url || "" };
           }));
         }
       } catch (error) { console.error("Não foi possível carregar conteúdo atualizado.", error); }
@@ -165,7 +165,7 @@ function Index() {
 
   function openCheckout() {
     setStep("unlock");
-    const checkoutUrl = profile.checkout_url?.trim() || CHECKOUT_URL;
+    const checkoutUrl = chosen?.checkout_url?.trim() || "";
     if (checkoutUrl && /^https:\/\//i.test(checkoutUrl)) {
       window.location.assign(checkoutUrl);
     } else {
