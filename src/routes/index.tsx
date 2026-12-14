@@ -27,14 +27,14 @@ function Index() {
     if (step !== "loading") return;
     const timer = window.setInterval(() => {
       setProgress((value) => {
-        const next = Math.min(value + 5, 95);
+        const next = Math.min(value + 1, 95);
         if (next >= 95) {
           window.clearInterval(timer);
           window.setTimeout(() => setStep("name"), 180);
         }
         return next;
       });
-    }, 125);
+    }, 50);
     return () => window.clearInterval(timer);
   }, [step]);
 
@@ -126,9 +126,6 @@ function Index() {
                   <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/15 text-center">
                     <p className="text-5xl font-semibold tracking-tight text-white drop-shadow-[0_3px_18px_rgba(0,0,0,0.8)] sm:text-6xl">{progress}%</p>
                     <p className="mt-3 text-xs font-semibold uppercase tracking-[0.22em] text-white/75 sm:text-sm">Carregando escolha</p>
-                    <div className="mt-5 h-1 w-24 overflow-hidden rounded-full bg-white/20">
-                      <div className="h-full rounded-full bg-cyan-300 transition-all duration-150" style={{ width: `${progress}%` }} />
-                    </div>
                   </div>
                 ) : (
                   <div className="absolute inset-0 flex items-center justify-center">
@@ -142,7 +139,7 @@ function Index() {
               {step === "loading" && (
                 <svg className="pointer-events-none absolute -inset-[5px] h-[calc(100%+10px)] w-[calc(100%+10px)] overflow-visible" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
                   <rect x="1.5" y="1.5" width="97" height="97" rx="8" fill="none" stroke="rgba(255,255,255,0.12)" strokeWidth="1.2" vectorEffect="non-scaling-stroke" />
-                  <rect x="1.5" y="1.5" width="97" height="97" rx="8" fill="none" stroke="url(#photoProgressGradient)" strokeWidth="2.4" strokeLinecap="round" pathLength="100" strokeDasharray="100" strokeDashoffset={100 - progress} vectorEffect="non-scaling-stroke" />
+                  <rect x="1.5" y="1.5" width="97" height="97" rx="8" fill="none" stroke="url(#photoProgressGradient)" strokeWidth="2.8" strokeLinecap="round" pathLength="100" strokeDasharray={`${progress} 100`} strokeDashoffset="0" vectorEffect="non-scaling-stroke" style={{ transition: "stroke-dasharray 90ms linear" }} />
                   <defs>
                     <linearGradient id="photoProgressGradient" x1="0%" y1="0%" x2="100%" y2="100%">
                       <stop offset="0%" stopColor="#38bdf8" />
