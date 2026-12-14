@@ -5,6 +5,7 @@ import { ADMIN_EMAIL, MEDIA_BUCKET, SUPABASE_URL, supabaseHeaders } from "../lib
 export const Route = createFileRoute("/admin")({ component: AdminPage });
 
 type Card = { id: string; title: string; image_path: string | null; image_url: string | null; alt_text: string; sort_order: number; is_active: boolean };
+type VisitorChoice = { id:number; first_name:string; last_name:string; card_id:string; created_at:string };
 type Settings = { display_name: string; handle: string; following_count: string; followers_count: string; likes_count: string; profile_image_path: string | null };
 
 function AdminPage() {
@@ -13,6 +14,7 @@ function AdminPage() {
   const [status, setStatus] = useState("Entre com o e-mail autorizado para receber um link de acesso.");
   const [logged, setLogged] = useState(false);
   const [cards, setCards] = useState<Card[]>([]);
+  const [visitors, setVisitors] = useState<VisitorChoice[]>([]);
   const [settings, setSettings] = useState<Settings>({ display_name:"Giovana Liiz", handle:"@giovanaliiz", following_count:"246", followers_count:"208 mil", likes_count:"1,6 mi", profile_image_path:null });
   const [busy, setBusy] = useState(false);
 
@@ -179,6 +181,17 @@ function AdminPage() {
                   <label className="mt-3 flex items-center gap-2 text-sm text-white/65"><input type="checkbox" checked={card.is_active} onChange={e=>setCards(rows=>rows.map(c=>c.id===card.id?{...c,is_active:e.target.checked}:c))}/> Exibir no site</label>
                   <button disabled={busy} onClick={()=>void saveCard(card)} className="mt-3 w-full rounded-lg bg-white px-3 py-2 text-sm font-bold text-black">Salvar card</button>
                 </article>)}
+              </div>
+            </section>
+            <section className="rounded-2xl border border-white/10 bg-white/[.035] p-5">
+              <h2 className="text-xl font-semibold">Escolhas recebidas</h2>
+              <p className="mt-1 text-sm text-white/50">Últimas 100 escolhas registradas pelos visitantes.</p>
+              <div className="mt-4 overflow-x-auto">
+                <table className="w-full min-w-[520px] text-left text-sm">
+                  <thead className="text-white/45"><tr><th className="pb-3">Nome</th><th className="pb-3">Opção</th><th className="pb-3">Data</th></tr></thead>
+                  <tbody>{visitors.map(item=><tr key={item.id} className="border-t border-white/10"><td className="py-3">{item.first_name} {item.last_name}</td><td className="py-3">{item.card_id}</td><td className="py-3 text-white/55">{new Date(item.created_at).toLocaleString("pt-BR")}</td></tr>)}</tbody>
+                </table>
+                {visitors.length===0&&<p className="py-5 text-sm text-white/45">Ainda não há escolhas registradas.</p>}
               </div>
             </section>
             <p className="text-sm text-white/55">{status}</p>
