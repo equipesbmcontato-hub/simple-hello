@@ -13,7 +13,7 @@ type Step = "gallery" | "loading" | "name" | "preview" | "unlock";
 
 function Index() {
   const [choices, setChoices] = useState<Array<{ id: string; title: string; image: string; alt: string }>>([]);
-  const [profile, setProfile] = useState({ display_name: "Giovana Liiz", handle: "@giovanaliiz", following_count: "246", followers_count: "208 mil", likes_count: "1,6 mi", profile_image_path: null as string | null, tiktok_profile_url: "" });
+  const [profile, setProfile] = useState({ display_name: "Giovana Liiz", handle: "@giovanaliiz", following_count: "246", followers_count: "208 mil", likes_count: "1,6 mi", profile_image_path: null as string | null, tiktok_profile_url: "", checkout_url: "" });
   const [selected, setSelected] = useState<string | null>(null);
   const [step, setStep] = useState<Step>("gallery");
   const [progress, setProgress] = useState(0);
