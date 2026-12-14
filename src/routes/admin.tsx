@@ -6,7 +6,7 @@ export const Route = createFileRoute("/admin")({ component: AdminPage });
 
 type Card = { id: string; title: string; image_path: string | null; image_url: string | null; alt_text: string; sort_order: number; is_active: boolean };
 type VisitorChoice = { id:number; first_name:string; last_name:string; card_id:string; created_at:string };
-type Settings = { display_name: string; handle: string; following_count: string; followers_count: string; likes_count: string; profile_image_path: string | null };
+type Settings = { display_name: string; handle: string; following_count: string; followers_count: string; likes_count: string; profile_image_path: string | null; tiktok_profile_url: string };
 
 function AdminPage() {
   const [token, setToken] = useState("");
@@ -15,7 +15,7 @@ function AdminPage() {
   const [logged, setLogged] = useState(false);
   const [cards, setCards] = useState<Card[]>([]);
   const [visitors, setVisitors] = useState<VisitorChoice[]>([]);
-  const [settings, setSettings] = useState<Settings>({ display_name:"Giovana Liiz", handle:"@giovanaliiz", following_count:"246", followers_count:"208 mil", likes_count:"1,6 mi", profile_image_path:null });
+  const [settings, setSettings] = useState<Settings>({ display_name:"Giovana Liiz", handle:"@giovanaliiz", following_count:"246", followers_count:"208 mil", likes_count:"1,6 mi", profile_image_path:null, tiktok_profile_url:"" });
   const [busy, setBusy] = useState(false);
 
   async function api(path: string, init: RequestInit = {}) {
@@ -148,6 +148,8 @@ function AdminPage() {
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-400/20 bg-emerald-400/5 p-4"><div><p className="font-semibold">Acesso autorizado</p><p className="text-sm text-white/55">{ADMIN_EMAIL}</p></div><button onClick={signOut} className="rounded-full border border-white/15 px-4 py-2 text-sm">Sair</button></div>
             <form onSubmit={saveSettings} className="rounded-2xl border border-white/10 bg-white/[.035] p-5">
               <h2 className="text-xl font-semibold">Perfil e informações</h2>
+              <label className="mt-4 block text-sm text-white/65">Link do perfil do TikTok (botão Mensagem)<input type="url" value={settings.tiktok_profile_url || ""} onChange={e=>setSettings(s=>({...s,tiktok_profile_url:e.target.value}))} placeholder="https://www.tiktok.com/@seuperfil" className="mt-2 w-full rounded-xl border border-white/15 bg-black px-3 py-3 text-white outline-none focus:border-cyan-400"/></label>
+              <p className="mt-2 text-xs text-white/40">Ao tocar em Mensagem, a pessoa será direcionada para esse perfil no TikTok.</p>
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
                 {([["display_name","Nome do perfil"],["handle","Usuário"],["following_count","Seguindo"],["followers_count","Seguidores"],["likes_count","Curtidas"]] as const).map(([key,label])=><label key={key} className="text-sm text-white/65">{label}<input value={settings[key]} onChange={e=>setSettings(s=>({...s,[key]:e.target.value}))} className="mt-2 w-full rounded-xl border border-white/15 bg-black px-3 py-3 text-white outline-none focus:border-cyan-400"/></label>)}
               </div>
