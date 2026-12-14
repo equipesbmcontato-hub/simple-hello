@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Check, ChevronDown, Hand, LoaderCircle, ArrowLeft, Camera, LockKeyhole, Settings } from "lucide-react";
+import { Check, ChevronDown, Hand, LoaderCircle, ArrowLeft, Camera, LockKeyhole, Settings, UserPlus } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { SUPABASE_URL, supabaseHeaders } from "../lib/supabase";
 
@@ -13,7 +13,7 @@ type Step = "gallery" | "loading" | "name" | "preview" | "unlock";
 
 function Index() {
   const [choices, setChoices] = useState<Array<{ id: string; title: string; image: string; alt: string }>>([]);
-  const [profile, setProfile] = useState({ display_name: "Giovana Liiz", handle: "@giovanaliiz", following_count: "246", followers_count: "208 mil", likes_count: "1,6 mi", profile_image_path: null as string | null });
+  const [profile, setProfile] = useState({ display_name: "Giovana Liiz", handle: "@giovanaliiz", following_count: "246", followers_count: "208 mil", likes_count: "1,6 mi", profile_image_path: null as string | null, tiktok_profile_url: "" });
   const [selected, setSelected] = useState<string | null>(null);
   const [step, setStep] = useState<Step>("gallery");
   const [progress, setProgress] = useState(0);
@@ -140,6 +140,15 @@ function Index() {
               </div>
               <span className="absolute bottom-0 right-0 h-6 w-6 rounded-full border-[3px] border-black bg-green-500 sm:h-10 sm:w-10 sm:border-4" />
             </div>
+          </div>
+          <div className="mt-7 grid grid-cols-[minmax(0,1fr)_auto_auto] gap-2 sm:gap-4">
+            <button type="button" onClick={() => {
+              const url = profile.tiktok_profile_url?.trim();
+              if (url && (url.startsWith("https://www.tiktok.com/") || url.startsWith("https://tiktok.com/"))) window.location.assign(url);
+              else window.alert("O link do perfil do TikTok ainda não foi configurado.");
+            }} className="flex min-h-[64px] items-center justify-center rounded-full bg-[#202020] px-4 text-lg font-bold text-white transition hover:bg-[#292929] sm:min-h-[82px] sm:text-2xl">Mensagem</button>
+            <div aria-hidden="true" className="flex min-h-[64px] items-center justify-center gap-1 rounded-full bg-[#202020] px-5 text-lg font-bold text-white sm:min-h-[82px] sm:px-8 sm:text-2xl">Amigos <ChevronDown className="h-5 w-5 fill-white sm:h-6 sm:w-6" /></div>
+            <div aria-hidden="true" className="flex min-h-[64px] min-w-[64px] items-center justify-center rounded-full bg-[#202020] px-4 text-white sm:min-h-[82px] sm:min-w-[82px]"><UserPlus className="h-7 w-7 sm:h-9 sm:w-9" /></div>
           </div>
           <div className="mt-7 text-center">
             <h2 className="text-lg font-semibold sm:text-2xl">Escolha sua opção</h2>
