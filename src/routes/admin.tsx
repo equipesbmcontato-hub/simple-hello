@@ -1,0 +1,182 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { ADMIN_EMAIL, MEDIA_BUCKET, SUPABASE_URL, supabaseHeaders } from "../lib/supabase";
+
+export const Route = createFileRoute("/admin")({ component: AdminPage });
+
+type Card = { id: string; title: string; image_path: string | null; image_url: string | null; alt_text: string; sort_order: number; is_active: boolean };
+type Settings = { display_name: string; handle: string; following_count: string; followers_count: string; likes_count: string; profile_image_path: string | null };
+
+function AdminPage() {
+  const [email, setEmail] = useState(ADMIN_EMAIL);
+  const [token, setToken] = useState("");
+  const [status, setStatus] = useState("Entre com o e-mail autorizado para receber um link de acesso.");
+  const [logged, setLogged] = useState(false);
+  const [cards, setCards] = useState<Card[]>([]);
+  const [settings, setSettings] = useState<Settings>({ display_name:"Giovana Liiz", handle:"@giovanaliiz", following_count:"246", followers_count:"208 mil", likes_count:"1,6 mi", profile_image_path:null });
+  const [busy, setBusy] = useState(false);
+
+  async function api(path: string, init: RequestInit = {}) {
+    const response = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { ...init, headers: { ...supabaseHeaders(token), ...(init.headers || {}) } });
+    if (!response.ok) throw new Error((await response.text()) || "Falha ao acessar o banco.");
+    return response.status === 204 ? null : response.json();
+  }
+
+  async function loadAdmin(accessToken: string) {
+    const previous = token;
+    setToken(accessToken);
+    const response = await fetch(`${SUPABASE_URL}/rest/v1/site_settings?select=*`, { headers: supabaseHeaders(accessToken) });
+    if (!response.ok) { setToken(previous); throw new Error("Este e-mail não está autorizado como administrador ou a sessão expirou."); }
+    const rows = await response.json();
+    if (rows[0]) setSettings(rows[0]);
+    const cardRows = await fetch(`${SUPABASE_URL}/rest/v1/site_cards?select=*&order=sort_order.asc`, { headers: supabaseHeaders(accessToken) });
+    if (!cardRows.ok) throw new Error("Não foi possível carregar os cards.");
+    setCards(await cardRows.json());
+    localStorage.setItem("site_admin_access_token", accessToken);
+    setLogged(true);
+    setStatus("Acesso administrativo confirmado.");
+  }
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const tokenHash = params.get("token_hash");
+    const type = params.get("type");
+    const saved = localStorage.getItem("site_admin_access_token");
+    let active = true;
+    async function init() {
+      try {
+        if (tokenHash && type === "magiclink") {
+          setStatus("Validando seu link de acesso...");
+          const response = await fetch(`${SUPABASE_URL}/auth/v1/verify`, {
+            method:"POST", headers:supabaseHeaders(),
+            body:JSON.stringify({ token_hash:tokenHash, type:"magiclink" })
+          });
+          const data = await response.json();
+          if (!response.ok) throw new Error(data.msg || data.message || "Link inválido ou expirado.");
+          if (active) await loadAdmin(data.access_token);
+          window.history.replaceState({}, "", "/admin");
+        } else if (saved) {
+          const response = await fetch(`${SUPABASE_URL}/auth/v1/user`, { headers:supabaseHeaders(saved) });
+          if (!response.ok) throw new Error("Sua sessão expirou. Entre novamente.");
+          const user = await response.json();
+          if (user.email?.toLowerCase() !== ADMIN_EMAIL) throw new Error("Conta não autorizada.");
+          if (active) await loadAdmin(saved);
+        }
+      } catch (error) {
+        localStorage.removeItem("site_admin_access_token");
+        if (active) { setLogged(false); setStatus(error instanceof Error ? error.message : "Não foi possível validar o acesso."); }
+      }
+    }
+    void init();
+    return () => { active = false; };
+  }, []);
+
+  async function sendLink(event: React.FormEvent) {
+    event.preventDefault();
+    if (email.trim().toLowerCase() !== ADMIN_EMAIL) { setStatus("Este e-mail não está autorizado."); return; }
+    setBusy(true);
+    try {
+      const response = await fetch(`${SUPABASE_URL}/auth/v1/otp`, {
+        method:"POST", headers:supabaseHeaders(),
+        body:JSON.stringify({ email:ADMIN_EMAIL, create_user:false, options:{ emailRedirectTo: window.location.origin + "/admin" } })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.msg || data.message || "Não foi possível enviar o link.");
+      setStatus("Se a conta já estiver cadastrada e o e-mail estiver habilitado no Supabase, o link de acesso chegará na caixa de entrada.");
+    } catch(error) { setStatus(error instanceof Error ? error.message : "Falha ao enviar o link."); }
+    finally { setBusy(false); }
+  }
+
+  async function saveSettings(event: React.FormEvent) {
+    event.preventDefault(); setBusy(true);
+    try {
+      await api("site_settings?id=eq.1", { method:"PATCH", headers:{Prefer:"return=minimal"}, body:JSON.stringify(settings) });
+      setStatus("Dados do perfil salvos.");
+    } catch(error) { setStatus(error instanceof Error ? error.message : "Erro ao salvar."); }
+    finally { setBusy(false); }
+  }
+
+  async function saveCard(card: Card) {
+    setBusy(true);
+    try {
+      await api(`site_cards?id=eq.${encodeURIComponent(card.id)}`, { method:"PATCH", headers:{Prefer:"return=minimal"}, body:JSON.stringify({title:card.title,alt_text:card.alt_text,is_active:card.is_active,sort_order:card.sort_order,image_path:card.image_path,image_url:card.image_url}) });
+      setStatus(`Card ${card.id} atualizado.`);
+    } catch(error) { setStatus(error instanceof Error ? error.message : "Erro ao salvar card."); }
+    finally { setBusy(false); }
+  }
+
+  async function upload(file: File, key: string) {
+    if (!file.type.startsWith("image/") && !file.type.startsWith("video/")) throw new Error("Envie uma imagem ou vídeo.");
+    if (file.size > 15 * 1024 * 1024) throw new Error("O arquivo deve ter no máximo 15 MB.");
+    const safeName = file.name.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-zA-Z0-9._-]/g,"-");
+    const path = `${key}/${Date.now()}-${safeName}`;
+    const response = await fetch(`${SUPABASE_URL}/storage/v1/object/${MEDIA_BUCKET}/${path}`, {
+      method:"POST", headers:{ apikey: (supabaseHeaders(token).apikey), Authorization:`Bearer ${token}`, "Content-Type":file.type, "x-upsert":"true" }, body:file
+    });
+    if (!response.ok) throw new Error(await response.text());
+    return path;
+  }
+
+  async function uploadProfile(file?: File) {
+    if (!file) return; setBusy(true);
+    try { const path=await upload(file,"profile"); setSettings(s=>({...s,profile_image_path:path})); await api("site_settings?id=eq.1",{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({profile_image_path:path})}); setStatus("Foto de perfil atualizada."); }
+    catch(error){setStatus(error instanceof Error?error.message:"Falha no upload.");} finally{setBusy(false);}
+  }
+
+  async function uploadCardImage(cardId:string,file?:File) {
+    if(!file)return; setBusy(true);
+    try { const path=await upload(file,`cards/${cardId}`); const card=cards.find(c=>c.id===cardId); if(!card)return; const next={...card,image_path:path,image_url:null}; setCards(rows=>rows.map(c=>c.id===cardId?next:c)); await saveCard(next); }
+    catch(error){setStatus(error instanceof Error?error.message:"Falha no upload.");} finally{setBusy(false);}
+  }
+
+  function publicUrl(path:string|null) { return path ? `${SUPABASE_URL}/storage/v1/object/public/${MEDIA_BUCKET}/${path}` : ""; }
+
+  function signOut() { localStorage.removeItem("site_admin_access_token"); setToken(""); setLogged(false); setCards([]); setStatus("Você saiu do painel."); }
+
+  return (
+    <main className="min-h-screen bg-[#080808] px-4 py-8 text-white sm:px-8">
+      <div className="mx-auto max-w-5xl">
+        <div className="mb-8 flex items-center justify-between gap-4">
+          <div><p className="text-xs font-semibold tracking-[.25em] text-cyan-300">ÁREA RESTRITA</p><h1 className="mt-2 text-3xl font-bold">Painel administrativo</h1><p className="mt-1 text-sm text-white/50">Gerencie o conteúdo exibido no site.</p></div>
+          <Link to="/" className="rounded-full border border-white/15 px-4 py-2 text-sm text-white/70">Voltar ao site</Link>
+        </div>
+        {!logged ? (
+          <form onSubmit={sendLink} className="mx-auto mt-16 max-w-md rounded-3xl border border-white/10 bg-white/[.04] p-6">
+            <h2 className="text-xl font-semibold">Entrar como administrador</h2>
+            <p className="mt-2 text-sm text-white/55">Somente o e-mail autorizado pode acessar este painel.</p>
+            <label className="mt-6 block text-sm text-white/70">E-mail autorizado</label>
+            <input type="email" value={email} onChange={e=>setEmail(e.target.value)} className="mt-2 w-full rounded-xl border border-white/15 bg-black px-4 py-3 outline-none focus:border-cyan-400" />
+            <button disabled={busy} className="mt-4 w-full rounded-xl bg-cyan-400 px-4 py-3 font-bold text-black disabled:opacity-50">{busy?"Enviando...":"Enviar link de acesso"}</button>
+            <p className="mt-4 text-sm text-white/60">{status}</p>
+          </form>
+        ) : (
+          <div className="space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-400/20 bg-emerald-400/5 p-4"><div><p className="font-semibold">Acesso autorizado</p><p className="text-sm text-white/55">{ADMIN_EMAIL}</p></div><button onClick={signOut} className="rounded-full border border-white/15 px-4 py-2 text-sm">Sair</button></div>
+            <form onSubmit={saveSettings} className="rounded-2xl border border-white/10 bg-white/[.035] p-5">
+              <h2 className="text-xl font-semibold">Perfil e informações</h2>
+              <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                {([["display_name","Nome do perfil"],["handle","Usuário"],["following_count","Seguindo"],["followers_count","Seguidores"],["likes_count","Curtidas"]] as const).map(([key,label])=><label key={key} className="text-sm text-white/65">{label}<input value={settings[key]} onChange={e=>setSettings(s=>({...s,[key]:e.target.value}))} className="mt-2 w-full rounded-xl border border-white/15 bg-black px-3 py-3 text-white outline-none focus:border-cyan-400"/></label>)}
+              </div>
+              <div className="mt-4 flex flex-wrap items-center gap-4"><label className="cursor-pointer rounded-xl border border-white/15 px-4 py-3 text-sm">Trocar foto de perfil<input type="file" accept="image/*" className="hidden" onChange={e=>void uploadProfile(e.target.files?.[0])}/></label>{settings.profile_image_path&&<img src={publicUrl(settings.profile_image_path)} alt="Foto de perfil" className="h-16 w-16 rounded-full object-cover"/>}</div>
+              <button disabled={busy} className="mt-5 rounded-xl bg-cyan-400 px-5 py-3 font-bold text-black disabled:opacity-50">Salvar perfil</button>
+            </form>
+            <section className="rounded-2xl border border-white/10 bg-white/[.035] p-5">
+              <h2 className="text-xl font-semibold">Fotos e nomes dos cards</h2>
+              <p className="mt-1 text-sm text-white/50">Troque a imagem, edite o nome ou oculte uma opção.</p>
+              <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                {cards.map(card=><article key={card.id} className="rounded-xl border border-white/10 bg-black/40 p-4">
+                  {(card.image_path||card.image_url)&&<img src={card.image_path?publicUrl(card.image_path):card.image_url||""} alt={card.alt_text} className="mb-3 aspect-[4/3] w-full rounded-lg object-cover"/>}
+                  <label className="block text-sm text-white/65">Nome do card<input value={card.title} onChange={e=>setCards(rows=>rows.map(c=>c.id===card.id?{...c,title:e.target.value}:c))} className="mt-2 w-full rounded-lg border border-white/15 bg-black px-3 py-2 text-white"/></label>
+                  <label className="mt-3 block cursor-pointer rounded-lg border border-white/15 px-3 py-2 text-center text-sm">Enviar nova foto ou vídeo<input type="file" accept="image/*,video/mp4,video/webm" className="hidden" onChange={e=>void uploadCardImage(card.id,e.target.files?.[0])}/></label>
+                  <label className="mt-3 flex items-center gap-2 text-sm text-white/65"><input type="checkbox" checked={card.is_active} onChange={e=>setCards(rows=>rows.map(c=>c.id===card.id?{...c,is_active:e.target.checked}:c))}/> Exibir no site</label>
+                  <button disabled={busy} onClick={()=>void saveCard(card)} className="mt-3 w-full rounded-lg bg-white px-3 py-2 text-sm font-bold text-black">Salvar card</button>
+                </article>)}
+              </div>
+            </section>
+            <p className="text-sm text-white/55">{status}</p>
+          </div>
+        )}
+      </div>
+    </main>
+  );
+}
