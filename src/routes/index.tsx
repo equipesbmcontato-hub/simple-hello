@@ -317,7 +317,7 @@ function Index() {
             <div className="absolute bottom-[max(7vh,42px)] left-1/2 z-40 w-[min(88vw,390px)] -translate-x-1/2 rounded-[1.75rem] border border-white/15 bg-[#101010]/85 p-6 text-center shadow-[0_20px_80px_rgba(0,0,0,0.85)] backdrop-blur-2xl animate-[fadeIn_.35s_ease-out]">
               <h2 className="text-2xl font-bold">Está quase, {firstName.trim()}!</h2>
               <p className="mt-2 text-sm text-white/60">Sua prévia está pronta. Toque abaixo para continuar.</p>
-              <button type="button" onClick={() => setStep("unlock")} className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-cyan-400 px-5 py-4 font-bold text-black shadow-[0_8px_30px_rgba(34,211,238,0.2)] transition hover:scale-[1.02] hover:bg-cyan-300"><Camera className="h-5 w-5" /> Pegar fotinha</button>
+              <button type="button" onClick={openCheckout} className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-cyan-400 px-5 py-4 font-bold text-black shadow-[0_8px_30px_rgba(34,211,238,0.2)] transition hover:scale-[1.02] hover:bg-cyan-300"><Camera className="h-5 w-5" /> Pegar fotinha</button>
             </div>
           )}
 
