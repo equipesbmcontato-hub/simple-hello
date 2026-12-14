@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Check, ChevronDown, LoaderCircle, ArrowLeft, Camera, LockKeyhole, Settings, UserPlus } from "lucide-react";
+import { Check, ChevronDown, LoaderCircle, ArrowLeft, Camera, LockKeyhole, Bell, Forward, UserPlus } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { SUPABASE_URL, supabaseHeaders } from "../lib/supabase";
 
@@ -202,7 +202,7 @@ function Index() {
       )}
       <div className="mx-auto w-full max-w-6xl">
         <header className="border-b border-white/10 pb-7">
-          <div className="mb-4 flex justify-end"><Link to="/admin" aria-label="Área administrativa" className="rounded-full border border-white/10 p-2 text-white/35 transition hover:border-cyan-300/50 hover:text-cyan-300"><Settings className="h-4 w-4" /></Link></div>
+          <div className="mb-7 flex h-12 items-center justify-end gap-7 sm:mb-10 sm:h-14 sm:gap-9"><span aria-label="Notificações" className="flex h-10 w-10 items-center justify-center text-white sm:h-12 sm:w-12"><Bell className="h-8 w-8 stroke-[2.2] sm:h-10 sm:w-10" /></span><Link to="/admin" aria-label="Abrir área administrativa" title="Área administrativa" className="flex h-10 w-10 items-center justify-center text-white transition hover:opacity-75 sm:h-12 sm:w-12"><Forward className="h-9 w-9 stroke-[2.2] sm:h-11 sm:w-11" /></Link></div>
           <div className="flex items-center justify-between gap-4 sm:gap-8">
             <div className="min-w-0 flex-1">
               <h1 className="text-3xl font-bold leading-tight tracking-tight sm:text-7xl">{profile.display_name}</h1>
