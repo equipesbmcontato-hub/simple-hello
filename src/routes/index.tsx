@@ -19,9 +19,11 @@ function Index() {
   const [progress, setProgress] = useState(0);
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
+  const [splashVisible, setSplashVisible] = useState(true);
 
   useEffect(() => {
     let active = true;
+    const splashStartedAt = Date.now();
     async function loadPublicContent() {
       try {
         const headers = supabaseHeaders();
@@ -42,6 +44,10 @@ function Index() {
           })));
         }
       } catch (error) { console.error("Não foi possível carregar conteúdo atualizado.", error); }
+      finally {
+        const remaining = Math.max(0, 1800 - (Date.now() - splashStartedAt));
+        window.setTimeout(() => { if (active) setSplashVisible(false); }, remaining);
+      }
     }
     void loadPublicContent();
     return () => { active = false; };
@@ -97,6 +103,24 @@ function Index() {
       className="min-h-screen bg-black px-4 pb-14 pt-7 text-white sm:px-6 sm:pt-10"
       style={{ WebkitTouchCallout: "none", WebkitUserSelect: "none", userSelect: "none" }}
     >
+      {splashVisible && (
+        <div className="fixed inset-0 z-[200] flex min-h-[100dvh] items-center justify-center bg-black text-white animate-[splashFadeIn_.35s_ease-out]" role="status" aria-label="Carregando site">
+          <div className="flex flex-col items-center">
+            <div className="splash-tiktok-mark mb-5" aria-hidden="true">
+              <svg viewBox="0 0 64 64" className="h-16 w-16" fill="none">
+                <path d="M39 8v31.2a13.2 13.2 0 1 1-11.2-13.05v8.9a4.6 4.6 0 1 0 2.3 4V8h8.9Z" fill="#25F4EE" transform="translate(-2 1)" />
+                <path d="M39 8v31.2a13.2 13.2 0 1 1-11.2-13.05v8.9a4.6 4.6 0 1 0 2.3 4V8h8.9Z" fill="#FE2C55" transform="translate(2 -1)" />
+                <path d="M39 8v31.2a13.2 13.2 0 1 1-11.2-13.05v8.9a4.6 4.6 0 1 0 2.3 4V8h8.9Z" fill="white" />
+                <path d="M39 8c.8 6.1 4.3 9.8 10 11v8.7c-4.1-.2-7.4-1.5-10-3.7V8Z" fill="white" />
+              </svg>
+            </div>
+            <p className="text-[26px] font-bold tracking-tight text-white">TikTok</p>
+            <div className="mt-8 h-[2px] w-24 overflow-hidden rounded-full bg-white/15">
+              <span className="splash-loading-line block h-full w-1/2 rounded-full bg-white/90" />
+            </div>
+          </div>
+        </div>
+      )}
       <div className="mx-auto w-full max-w-4xl">
         <header className="border-b border-white/10 pb-7">
           <div className="mb-4 flex justify-end"><Link to="/admin" aria-label="Área administrativa" className="rounded-full border border-white/10 p-2 text-white/35 transition hover:border-cyan-300/50 hover:text-cyan-300"><Settings className="h-4 w-4" /></Link></div>
