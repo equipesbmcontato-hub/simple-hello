@@ -24,6 +24,7 @@ function Index() {
   const [requestStatus, setRequestStatus] = useState<"pending" | "approved" | null>(null);
   const [deviceKey, setDeviceKey] = useState<string | null>(null);
   const [deviceRequests, setDeviceRequests] = useState<Array<{ id:number; card_id:string; status:"pending"|"approved"; request_key:string }>>([]);
+  const [fullscreenImageIndex, setFullscreenImageIndex] = useState<number | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -256,6 +257,14 @@ function Index() {
         </section>
       </div>
 
+      {fullscreenImageIndex !== null && chosen && requestStatus === "approved" && (
+        <div className="fixed inset-0 z-[300] flex h-[100dvh] w-screen items-center justify-center bg-black" onContextMenu={(event) => event.preventDefault()} onDragStart={(event) => event.preventDefault()} style={{ WebkitTouchCallout:"none", WebkitUserSelect:"none", userSelect:"none" }}>
+          <button type="button" onClick={() => setFullscreenImageIndex(null)} aria-label="Fechar visualização ampliada" className="absolute right-4 top-[max(18px,env(safe-area-inset-top))] z-20 rounded-full border border-white/20 bg-black/60 px-4 py-3 text-sm font-semibold text-white backdrop-blur">Fechar ✕</button>
+          <img src={chosen.images[fullscreenImageIndex] || chosen.image} alt="Foto liberada em tela cheia" draggable={false} onContextMenu={(event) => event.preventDefault()} className="max-h-[100dvh] max-w-full select-none object-contain [-webkit-touch-callout:none]" />
+          {chosen.id === "Tudo" && chosen.images.length > 1 && <div className="absolute bottom-[max(20px,env(safe-area-inset-bottom))] left-1/2 z-20 -translate-x-1/2 rounded-full bg-black/65 px-4 py-2 text-xs font-semibold text-white/80 backdrop-blur">{fullscreenImageIndex + 1} / {chosen.images.length}</div>}
+        </div>
+      )}
+
       {step !== "gallery" && chosen && (
         <div className="fixed inset-0 z-[100] h-[100dvh] w-screen overflow-hidden bg-[#050505] text-white animate-[fadeIn_.35s_ease-out]">
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,#242424_0%,#090909_55%,#000_100%)]" />
@@ -271,7 +280,7 @@ function Index() {
             <div className="relative h-[min(72dvh,780px)] w-[min(88vw,520px)] overflow-visible sm:h-[78dvh] sm:w-[min(72vw,560px)]">
               <div className="absolute -inset-[5px] rounded-[2.15rem] bg-white/[0.035] blur-md" />
               <div className="absolute inset-0 overflow-hidden rounded-[2rem] border border-white/15 bg-zinc-900 shadow-[0_25px_100px_rgba(0,0,0,0.8)]">
-                {requestStatus === "approved" && chosen.id === "Tudo" ? <div className="absolute inset-0 grid grid-cols-2 gap-2 overflow-y-auto bg-black/80 p-3">{chosen.images.map((src, index) => <img key={`${src}-${index}`} src={src} alt={`Foto liberada ${index + 1}`} draggable={false} className="h-48 w-full rounded-xl object-cover" />)}</div> : chosen.image && <img src={chosen.image} alt={requestStatus === "approved" ? "Foto liberada" : "Prévia protegida da foto selecionada"} draggable={false} onContextMenu={(event) => event.preventDefault()} className={requestStatus === "approved" ? "pointer-events-none h-full w-full select-none object-cover [-webkit-touch-callout:none]" : "pointer-events-none h-full w-full scale-105 select-none object-cover blur-[10px] opacity-[0.22] [-webkit-touch-callout:none]"} />}
+                {requestStatus === "approved" && chosen.id === "Tudo" ? <div className="absolute inset-0 grid grid-cols-2 content-start gap-3 overflow-y-auto bg-black/80 p-3">{chosen.images.map((src, index) => <button key={`${src}-${index}`} type="button" onClick={() => setFullscreenImageIndex(index)} onContextMenu={(event) => event.preventDefault()} className="group relative overflow-hidden rounded-xl bg-zinc-900 outline-none focus-visible:ring-2 focus-visible:ring-emerald-300" aria-label={`Ampliar foto ${index + 1}`}><img src={src} alt={`Foto liberada ${index + 1}`} draggable={false} className="pointer-events-none h-48 w-full select-none object-cover [-webkit-touch-callout:none]" /><span className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/10"><svg viewBox="0 0 48 48" aria-hidden="true" className="h-10 w-10 animate-pulse text-white drop-shadow-[0_2px_8px_rgba(0,0,0,.8)]"><path d="M18.5 22.5V10.8a3.5 3.5 0 0 1 7 0v10.1-4.2a3.2 3.2 0 0 1 6.4 0v5.1-2.2a3 3 0 0 1 6 0v9.1c0 8-5.2 13.3-13.1 13.3h-2.1c-4.3 0-7.2-2-9.4-5.5l-5.1-8.1a3.4 3.4 0 0 1 5.7-3.7l4.6 5.2Z" fill="currentColor" fillOpacity=".9" /></svg></span><span className="absolute bottom-2 right-2 rounded-full bg-black/65 px-2 py-1 text-[10px] font-semibold text-white">TOCAR PARA AMPLIAR</span></button>)}</div> : requestStatus === "approved" && chosen.image ? <button type="button" onClick={() => setFullscreenImageIndex(0)} onContextMenu={(event) => event.preventDefault()} className="group absolute inset-0 h-full w-full" aria-label="Ampliar foto liberada"><img src={chosen.image} alt="Foto liberada" draggable={false} className="pointer-events-none h-full w-full select-none object-contain [-webkit-touch-callout:none]" /><span className="pointer-events-none absolute inset-0 flex items-center justify-center"><svg viewBox="0 0 48 48" aria-hidden="true" className="h-12 w-12 animate-pulse text-white drop-shadow-[0_2px_8px_rgba(0,0,0,.8)]"><path d="M18.5 22.5V10.8a3.5 3.5 0 0 1 7 0v10.1-4.2a3.2 3.2 0 0 1 6.4 0v5.1-2.2a3 3 0 0 1 6 0v9.1c0 8-5.2 13.3-13.1 13.3h-2.1c-4.3 0-7.2-2-9.4-5.5l-5.1-8.1a3.4 3.4 0 0 1 5.7-3.7l4.6 5.2Z" fill="currentColor" fillOpacity=".9" /></svg></span></button> : chosen.image && <img src={chosen.image} alt="Prévia protegida da foto selecionada" draggable={false} onContextMenu={(event) => event.preventDefault()} className="pointer-events-none h-full w-full scale-105 select-none object-cover blur-[10px] opacity-[0.22] [-webkit-touch-callout:none]" />}
                 <div className={`absolute inset-0 ${requestStatus === "approved" && chosen.id === "Tudo" ? "pointer-events-none bg-transparent" : "bg-black/25"}`} />
                 {step === "loading" ? (
                   <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/15 text-center">
