@@ -34,7 +34,7 @@ function AdminPage() {
     const cardRows = await fetch(`${SUPABASE_URL}/rest/v1/site_cards?select=*&order=sort_order.asc`, { headers: supabaseHeaders(accessToken) });
     if (!cardRows.ok) throw new Error("Não foi possível carregar os cards.");
     setCards(await cardRows.json());
-    const visitorRows = await fetch(`${SUPABASE_URL}/rest/v1/visitor_choices?select=id,first_name,last_name,card_id,created_at,status,request_key,approved_at&order=created_at.desc&limit=100`, { headers: supabaseHeaders(accessToken) });
+    const visitorRows = await fetch(`${SUPABASE_URL}/rest/v1/visitor_choices?select=id,first_name,last_name,card_id,created_at,status,request_key,approved_at&order=created_at.desc`, { headers: supabaseHeaders(accessToken) });
     if (!visitorRows.ok) throw new Error("Não foi possível carregar as escolhas recebidas.");
     setVisitors(await visitorRows.json());
     localStorage.setItem("site_admin_access_token", accessToken);
