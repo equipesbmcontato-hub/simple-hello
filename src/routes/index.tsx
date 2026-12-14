@@ -202,7 +202,7 @@ function Index() {
       )}
       <div className="mx-auto w-full max-w-6xl">
         <header className="border-b border-white/10 pb-7">
-          <div className="mb-7 flex h-12 items-center justify-end gap-7 sm:mb-10 sm:h-14 sm:gap-9"><span aria-label="Notificações" className="flex h-10 w-10 items-center justify-center text-white sm:h-12 sm:w-12"><Bell className="h-8 w-8 stroke-[2.2] sm:h-10 sm:w-10" /></span><Link to="/admin" aria-label="Abrir área administrativa" title="Área administrativa" className="flex h-10 w-10 items-center justify-center text-white transition hover:opacity-75 sm:h-12 sm:w-12"><Forward className="h-9 w-9 stroke-[2.2] sm:h-11 sm:w-11" /></Link></div>
+          <div className="mb-4 flex h-9 items-center justify-end gap-5 sm:mb-5 sm:h-10 sm:gap-6"><span aria-label="Notificações" className="flex h-8 w-8 items-center justify-center text-white sm:h-9 sm:w-9"><Bell className="h-6 w-6 stroke-[2.1] sm:h-7 sm:w-7" /></span><Link to="/admin" aria-label="Abrir área administrativa" title="Área administrativa" className="flex h-8 w-8 items-center justify-center text-white transition hover:opacity-75 sm:h-9 sm:w-9"><Forward className="h-7 w-7 stroke-[2.1] sm:h-8 sm:w-8" /></Link></div>
           <div className="flex items-center justify-between gap-4 sm:gap-8">
             <div className="min-w-0 flex-1">
               <h1 className="text-3xl font-bold leading-tight tracking-tight sm:text-7xl">{profile.display_name}</h1>
