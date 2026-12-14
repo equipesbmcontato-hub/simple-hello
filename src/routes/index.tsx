@@ -22,6 +22,8 @@ function Index() {
   const [splashVisible, setSplashVisible] = useState(true);
   const [requestKey, setRequestKey] = useState<string | null>(null);
   const [requestStatus, setRequestStatus] = useState<"pending" | "approved" | null>(null);
+  const [deviceKey, setDeviceKey] = useState<string | null>(null);
+  const [deviceRequests, setDeviceRequests] = useState<Array<{ id:number; card_id:string; status:"pending"|"approved"; request_key:string }>>([]);
 
   useEffect(() => {
     let active = true;
@@ -56,53 +58,55 @@ function Index() {
   }, []);
 
   useEffect(() => {
-    const savedKey = localStorage.getItem("visitor_photo_request_key");
-    if (!savedKey) return;
     let active = true;
-    setRequestKey(savedKey);
-    async function restoreRequest() {
+    let savedDeviceKey = localStorage.getItem("visitor_photo_device_key");
+    if (!savedDeviceKey) { savedDeviceKey = crypto.randomUUID(); localStorage.setItem("visitor_photo_device_key", savedDeviceKey); }
+    setDeviceKey(savedDeviceKey);
+    const savedFirst = localStorage.getItem("visitor_first_name") || "";
+    const savedLast = localStorage.getItem("visitor_last_name") || "";
+    if (savedFirst) setFirstName(savedFirst);
+    if (savedLast) setLastName(savedLast);
+    async function restoreRequests() {
       try {
-        const response = await fetch(
-          SUPABASE_URL + "/rest/v1/visitor_choices?select=id,first_name,last_name,card_id,status,request_key&request_key=eq." + encodeURIComponent(savedKey),
-          { headers: { ...supabaseHeaders(), "x-request-key": savedKey } }
-        );
-        if (!response.ok) return;
-        const rows = await response.json();
-        if (!active || !rows[0]) return;
-        const request = rows[0];
-        setFirstName(request.first_name);
-        setLastName(request.last_name);
-        setSelected(request.card_id);
-        setRequestStatus(request.status);
-        setStep("unlock");
-      } catch (error) {
-        console.error("Não foi possível recuperar sua solicitação.", error);
-      }
+        const response = await fetch(SUPABASE_URL + "/rest/v1/visitor_choices?select=id,first_name,last_name,card_id,status,request_key,device_key&device_key=eq." + encodeURIComponent(savedDeviceKey!) + "&order=created_at.desc", { headers: { ...supabaseHeaders(), "x-device-key": savedDeviceKey! } });
+        if (!response.ok) throw new Error("Não foi possível recuperar suas solicitações.");
+        let rows = await response.json();
+        if (!rows.length) {
+          const legacyKey = localStorage.getItem("visitor_photo_request_key");
+          if (legacyKey) {
+            const legacyResponse = await fetch(SUPABASE_URL + "/rest/v1/visitor_choices?select=id,first_name,last_name,card_id,status,request_key,device_key&request_key=eq." + encodeURIComponent(legacyKey), { headers: { ...supabaseHeaders(), "x-request-key": legacyKey } });
+            if (legacyResponse.ok) rows = await legacyResponse.json();
+            if (rows[0]?.device_key) { savedDeviceKey = rows[0].device_key; localStorage.setItem("visitor_photo_device_key", savedDeviceKey!); setDeviceKey(savedDeviceKey); }
+          }
+        }
+        if (!active || !rows.length) return;
+        const latest = rows[0];
+        if (!savedFirst) { setFirstName(latest.first_name); localStorage.setItem("visitor_first_name", latest.first_name); }
+        if (!savedLast) { setLastName(latest.last_name); localStorage.setItem("visitor_last_name", latest.last_name); }
+        setDeviceRequests(rows.map((row: any) => ({ id:row.id, card_id:row.card_id, status:row.status, request_key:row.request_key })));
+      } catch (error) { console.error("Não foi possível recuperar suas solicitações.", error); }
     }
-    void restoreRequest();
+    void restoreRequests();
     return () => { active = false; };
   }, []);
 
   useEffect(() => {
-    if (!requestKey) return;
+    if (!deviceKey) return;
     let active = true;
-    async function refreshRequest() {
+    async function refreshRequests() {
       try {
-        const response = await fetch(
-          SUPABASE_URL + "/rest/v1/visitor_choices?select=status&request_key=eq." + encodeURIComponent(requestKey),
-          { headers: { ...supabaseHeaders(), "x-request-key": requestKey } }
-        );
+        const response = await fetch(SUPABASE_URL + "/rest/v1/visitor_choices?select=id,card_id,status,request_key&device_key=eq." + encodeURIComponent(deviceKey) + "&order=created_at.desc", { headers: { ...supabaseHeaders(), "x-device-key": deviceKey } });
         if (!response.ok) return;
         const rows = await response.json();
-        if (active && rows[0]) setRequestStatus(rows[0].status);
-      } catch (error) {
-        console.error("Não foi possível atualizar o status da solicitação.", error);
-      }
+        if (!active) return;
+        setDeviceRequests(rows);
+        if (requestKey) { const current = rows.find((row:any) => row.request_key === requestKey); if (current) setRequestStatus(current.status); }
+      } catch (error) { console.error("Não foi possível atualizar as solicitações.", error); }
     }
-    void refreshRequest();
-    const timer = window.setInterval(refreshRequest, 5000);
+    void refreshRequests();
+    const timer = window.setInterval(refreshRequests, 5000);
     return () => { active = false; window.clearInterval(timer); };
-  }, [requestKey]);
+  }, [deviceKey, requestKey]);
 
   useEffect(() => {
     if (step !== "loading") return;
@@ -111,7 +115,7 @@ function Index() {
         const next = Math.min(value + 1, 95);
         if (next >= 95) {
           window.clearInterval(timer);
-          window.setTimeout(() => setStep("name"), 180);
+          window.setTimeout(() => { if (firstName.trim() && lastName.trim()) void createPhotoRequest(); else setStep("name"); }, 180);
         }
         return next;
       });
@@ -121,37 +125,37 @@ function Index() {
 
   function confirmChoice() {
     if (!selected) return;
+    const existing = deviceRequests.find((request) => request.card_id === selected);
+    if (existing) { setRequestKey(existing.request_key); setRequestStatus(existing.status); setStep("unlock"); return; }
     setProgress(0);
-    setFirstName("");
-    setLastName("");
     setStep("loading");
+  }
+
+  async function createPhotoRequest() {
+    if (!selected || !firstName.trim() || !lastName.trim() || !deviceKey) return;
+    try {
+      const key = crypto.randomUUID();
+      const response = await fetch(SUPABASE_URL + "/rest/v1/visitor_choices", {
+        method:"POST", headers:{ ...supabaseHeaders(), Prefer:"return=representation", "x-device-key":deviceKey },
+        body:JSON.stringify({ first_name:firstName.trim(), last_name:lastName.trim(), card_id:selected, request_key:key, device_key:deviceKey, status:"pending" }),
+      });
+      if (!response.ok) throw new Error("Não foi possível registrar sua solicitação. Tente novamente.");
+      const rows = await response.json();
+      localStorage.setItem("visitor_first_name", firstName.trim());
+      localStorage.setItem("visitor_last_name", lastName.trim());
+      localStorage.setItem("visitor_photo_request_key", key);
+      setRequestKey(key); setRequestStatus("pending");
+      if (rows[0]) setDeviceRequests(current => [{ id:rows[0].id, card_id:selected, status:"pending", request_key:key }, ...current]);
+      setStep("preview");
+    } catch (error) { console.error("Não foi possível registrar a escolha.", error); window.alert(error instanceof Error ? error.message : "Não foi possível registrar sua solicitação."); setStep("gallery"); }
   }
 
   async function submitName(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!firstName.trim() || !lastName.trim() || !selected) return;
-    try {
-      const key = crypto.randomUUID();
-      const response = await fetch(SUPABASE_URL + "/rest/v1/visitor_choices", {
-        method: "POST",
-        headers: { ...supabaseHeaders(), Prefer: "return=minimal", "x-request-key": key },
-        body: JSON.stringify({
-          first_name: firstName.trim(),
-          last_name: lastName.trim(),
-          card_id: selected,
-          request_key: key,
-          status: "pending",
-        }),
-      });
-      if (!response.ok) throw new Error("Não foi possível registrar sua solicitação. Tente novamente.");
-      localStorage.setItem("visitor_photo_request_key", key);
-      setRequestKey(key);
-      setRequestStatus("pending");
-      setStep("preview");
-    } catch (error) {
-      console.error("Não foi possível registrar a escolha.", error);
-      window.alert(error instanceof Error ? error.message : "Não foi possível registrar sua solicitação.");
-    }
+    if (!firstName.trim() || !lastName.trim()) return;
+    localStorage.setItem("visitor_first_name", firstName.trim());
+    localStorage.setItem("visitor_last_name", lastName.trim());
+    await createPhotoRequest();
   }
 
   function openCheckout() {
