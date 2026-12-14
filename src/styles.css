@@ -154,3 +154,29 @@
     color: var(--color-foreground);
   }
 }
+
+
+@keyframes splashPulse {
+  0%, 100% { opacity: .48; transform: scale(.96); }
+  50% { opacity: 1; transform: scale(1.04); }
+}
+@keyframes splashLoading {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(210%); }
+}
+@keyframes splashFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.splash-tiktok-mark {
+  animation: splashPulse 1.8s ease-in-out infinite;
+  filter: drop-shadow(0 0 18px rgb(255 255 255 / 10%));
+}
+.splash-loading-line {
+  animation: splashLoading 1.15s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .splash-tiktok-mark, .splash-loading-line {
+    animation-duration: 3.5s;
+  }
+}
