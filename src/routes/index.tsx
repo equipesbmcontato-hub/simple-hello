@@ -121,22 +121,22 @@ function Index() {
           </div>
         </div>
       )}
-      <div className="mx-auto w-full max-w-4xl">
+      <div className="mx-auto w-full max-w-6xl">
         <header className="border-b border-white/10 pb-7">
           <div className="mb-4 flex justify-end"><Link to="/admin" aria-label="Área administrativa" className="rounded-full border border-white/10 p-2 text-white/35 transition hover:border-cyan-300/50 hover:text-cyan-300"><Settings className="h-4 w-4" /></Link></div>
           <div className="flex items-center justify-between gap-4 sm:gap-8">
             <div className="min-w-0 flex-1">
-              <h1 className="text-3xl font-bold leading-tight tracking-tight sm:text-5xl">{profile.display_name}</h1>
-              <p className="mt-1 text-base font-semibold text-white/55 sm:text-2xl">{profile.handle}</p>
+              <h1 className="text-3xl font-bold leading-tight tracking-tight sm:text-7xl">{profile.display_name}</h1>
+              <p className="mt-1 text-base font-semibold text-white/55 sm:text-3xl">{profile.handle}</p>
               <div className="mt-5 grid max-w-[490px] grid-cols-3 gap-3 sm:mt-8 sm:gap-7">
-                <div><p className="text-xl font-semibold sm:text-3xl">{profile.following_count}</p><p className="text-xs text-white/55 sm:text-lg">Seguindo</p></div>
+                <div><p className="text-xl font-semibold sm:text-4xl">{profile.following_count}</p><p className="text-xs text-white/55 sm:text-lg">Seguindo</p></div>
                 <div><p className="text-xl font-semibold sm:text-3xl">{profile.followers_count}</p><p className="text-xs text-white/55 sm:text-lg">Seguidores</p></div>
                 <div><p className="text-xl font-semibold sm:text-3xl">{profile.likes_count}</p><p className="text-xs text-white/55 sm:text-lg">Curtidas</p></div>
               </div>
             </div>
             <div className="relative mr-1 shrink-0 rounded-full bg-gradient-to-br from-sky-400 via-cyan-400 to-teal-300 p-[3px] sm:mr-2 sm:p-[4px]">
               <div className="rounded-full bg-black p-[3px] sm:p-[4px]">
-                {profile.profile_image_path ? <img src={SUPABASE_URL + "/storage/v1/object/public/site-media/" + profile.profile_image_path} alt="Foto de perfil" draggable={false} onContextMenu={(event) => event.preventDefault()} className="pointer-events-none h-[88px] w-[88px] select-none rounded-full object-cover [-webkit-touch-callout:none] sm:h-44 sm:w-44" /> : <div className="flex h-[88px] w-[88px] items-center justify-center rounded-full bg-zinc-900 text-xs text-white/35 sm:h-44 sm:w-44">Sem foto</div>}
+                {profile.profile_image_path ? <img src={SUPABASE_URL + "/storage/v1/object/public/site-media/" + profile.profile_image_path} alt="Foto de perfil" draggable={false} onContextMenu={(event) => event.preventDefault()} className="pointer-events-none h-[104px] w-[104px] select-none rounded-full object-cover [-webkit-touch-callout:none] sm:h-72 sm:w-72" /> : <div className="flex h-[104px] w-[104px] items-center justify-center rounded-full bg-zinc-900 text-xs text-white/35 sm:h-72 sm:w-72">Sem foto</div>}
               </div>
               <span className="absolute bottom-0 right-0 h-6 w-6 rounded-full border-[3px] border-black bg-green-500 sm:h-10 sm:w-10 sm:border-4" />
             </div>
@@ -146,9 +146,9 @@ function Index() {
               const url = profile.tiktok_profile_url?.trim();
               if (url && (url.startsWith("https://www.tiktok.com/") || url.startsWith("https://tiktok.com/"))) window.location.assign(url);
               else window.alert("O link do perfil do TikTok ainda não foi configurado.");
-            }} className="flex min-h-[64px] items-center justify-center rounded-full bg-[#202020] px-4 text-lg font-bold text-white transition hover:bg-[#292929] sm:min-h-[82px] sm:text-2xl">Mensagem</button>
-            <div aria-hidden="true" className="flex min-h-[64px] items-center justify-center gap-1 rounded-full bg-[#202020] px-5 text-lg font-bold text-white sm:min-h-[82px] sm:px-8 sm:text-2xl">Amigos <ChevronDown className="h-5 w-5 fill-white sm:h-6 sm:w-6" /></div>
-            <div aria-hidden="true" className="flex min-h-[64px] min-w-[64px] items-center justify-center rounded-full bg-[#202020] px-4 text-white sm:min-h-[82px] sm:min-w-[82px]"><UserPlus className="h-7 w-7 sm:h-9 sm:w-9" /></div>
+            }} className="flex min-h-[64px] items-center justify-center rounded-full bg-[#202020] px-4 text-lg font-bold text-white transition hover:bg-[#292929] sm:min-h-[104px] sm:text-3xl">Mensagem</button>
+            <div aria-hidden="true" className="flex min-h-[64px] items-center justify-center gap-1 rounded-full bg-[#202020] px-5 text-lg font-bold text-white sm:min-h-[104px] sm:px-8 sm:text-3xl">Amigos <ChevronDown className="h-5 w-5 fill-white sm:h-6 sm:w-6" /></div>
+            <div aria-hidden="true" className="flex min-h-[64px] min-w-[64px] items-center justify-center rounded-full bg-[#202020] px-4 text-white sm:min-h-[104px] sm:min-w-[104px]"><UserPlus className="h-7 w-7 sm:h-9 sm:w-9" /></div>
           </div>
           <div className="mt-7 text-center">
             <h2 className="text-lg font-semibold sm:text-2xl">Escolha sua opção</h2>
