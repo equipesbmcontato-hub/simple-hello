@@ -84,9 +84,10 @@ function AdminPage() {
     event.preventDefault();
     setBusy(true);
     try {
-      const response = await fetch(`${SUPABASE_URL}/auth/v1/otp`, {
+      const redirectTo = `${window.location.origin}/admin`;
+      const response = await fetch(`${SUPABASE_URL}/auth/v1/otp?redirect_to=${encodeURIComponent(redirectTo)}`, {
         method:"POST", headers:supabaseHeaders(),
-        body:JSON.stringify({ email:ADMIN_EMAIL, create_user:false, options:{ emailRedirectTo: window.location.origin + "/admin" } })
+        body:JSON.stringify({ email:ADMIN_EMAIL, create_user:false })
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.msg || data.message || "Não foi possível enviar o link.");
