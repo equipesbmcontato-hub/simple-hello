@@ -34,7 +34,7 @@ function Index() {
         }
         return next;
       });
-    }, 65);
+    }, 125);
     return () => window.clearInterval(timer);
   }, [step]);
 
@@ -117,26 +117,48 @@ function Index() {
           </div>
 
           <div className="absolute inset-0 flex items-center justify-center px-3 pb-8 pt-16">
-            <div className="relative h-[min(72dvh,780px)] w-[min(88vw,520px)] overflow-hidden rounded-[2rem] border border-white/15 bg-zinc-900 shadow-[0_25px_100px_rgba(0,0,0,0.8)] sm:h-[78dvh] sm:w-[min(72vw,560px)]">
-              <img src={chosen.image} alt="Prévia protegida da foto selecionada" className="h-full w-full scale-105 object-cover blur-[10px] opacity-[0.22]" />
-              <div className="absolute inset-0 bg-black/25" />
-              <div className="absolute inset-0 flex items-center justify-center">
-                <div className="rounded-full border border-white/20 bg-black/40 p-5 shadow-2xl backdrop-blur-2xl">
-                  <LockKeyhole className="h-9 w-9 text-white/75" />
-                </div>
+            <div className="relative h-[min(72dvh,780px)] w-[min(88vw,520px)] overflow-visible sm:h-[78dvh] sm:w-[min(72vw,560px)]">
+              <div className="absolute -inset-[5px] rounded-[2.15rem] bg-white/[0.035] blur-md" />
+              <div className="absolute inset-0 overflow-hidden rounded-[2rem] border border-white/15 bg-zinc-900 shadow-[0_25px_100px_rgba(0,0,0,0.8)]">
+                <img src={chosen.image} alt="Prévia protegida da foto selecionada" className="h-full w-full scale-105 object-cover blur-[10px] opacity-[0.22]" />
+                <div className="absolute inset-0 bg-black/25" />
+                {step === "loading" ? (
+                  <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/15 text-center">
+                    <p className="text-5xl font-semibold tracking-tight text-white drop-shadow-[0_3px_18px_rgba(0,0,0,0.8)] sm:text-6xl">{progress}%</p>
+                    <p className="mt-3 text-xs font-semibold uppercase tracking-[0.22em] text-white/75 sm:text-sm">Carregando escolha</p>
+                    <div className="mt-5 h-1 w-24 overflow-hidden rounded-full bg-white/20">
+                      <div className="h-full rounded-full bg-cyan-300 transition-all duration-150" style={{ width: `${progress}%` }} />
+                    </div>
+                  </div>
+                ) : (
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <div className="rounded-full border border-white/20 bg-black/40 p-5 shadow-2xl backdrop-blur-2xl">
+                      <LockKeyhole className="h-9 w-9 text-white/75" />
+                    </div>
+                  </div>
+                )}
+                <div className="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-black/80 to-transparent" />
               </div>
-              <div className="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-black/80 to-transparent" />
+              {step === "loading" && (
+                <svg className="pointer-events-none absolute -inset-[5px] h-[calc(100%+10px)] w-[calc(100%+10px)] overflow-visible" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                  <rect x="1.5" y="1.5" width="97" height="97" rx="8" fill="none" stroke="rgba(255,255,255,0.12)" strokeWidth="1.2" vectorEffect="non-scaling-stroke" />
+                  <rect x="1.5" y="1.5" width="97" height="97" rx="8" fill="none" stroke="url(#photoProgressGradient)" strokeWidth="2.4" strokeLinecap="round" pathLength="100" strokeDasharray="100" strokeDashoffset={100 - progress} vectorEffect="non-scaling-stroke" />
+                  <defs>
+                    <linearGradient id="photoProgressGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stopColor="#38bdf8" />
+                      <stop offset="55%" stopColor="#22d3ee" />
+                      <stop offset="100%" stopColor="#6ee7b7" />
+                    </linearGradient>
+                  </defs>
+                </svg>
+              )}
             </div>
           </div>
 
           {step === "loading" && (
-            <div className="absolute bottom-[max(7vh,42px)] left-1/2 z-40 w-[min(84vw,340px)] -translate-x-1/2 rounded-2xl border border-white/10 bg-black/65 px-5 py-4 text-center shadow-2xl backdrop-blur-2xl">
-              <LoaderCircle className="mx-auto h-6 w-6 animate-spin text-cyan-300" />
-              <h2 className="mt-2 text-lg font-bold">Carregando escolha...</h2>
-              <div className="mt-4 h-2 overflow-hidden rounded-full bg-white/15">
-                <div className="h-full rounded-full bg-gradient-to-r from-sky-400 to-emerald-300 transition-all duration-200" style={{ width: `${progress}%` }} />
-              </div>
-              <p className="mt-2 text-right text-xs font-semibold tabular-nums text-cyan-300">{progress}%</p>
+            <div className="absolute bottom-[max(5vh,28px)] left-1/2 z-40 -translate-x-1/2 text-center">
+              <LoaderCircle className="mx-auto h-5 w-5 animate-spin text-cyan-300/80" />
+              <p className="mt-2 text-[10px] font-medium tracking-[0.18em] text-white/40">PREPARANDO SUA PRÉVIA</p>
             </div>
           )}
 
