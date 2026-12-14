@@ -7,6 +7,7 @@ export const Route = createFileRoute("/admin")({ component: AdminPage });
 type Card = { id: string; title: string; image_path: string | null; image_url: string | null; alt_text: string; sort_order: number; is_active: boolean };
 type VisitorChoice = { id:number; first_name:string; last_name:string; card_id:string; created_at:string; status:"pending"|"approved"; request_key:string; approved_at:string|null };
 type Settings = { display_name: string; handle: string; following_count: string; followers_count: string; likes_count: string; profile_image_path: string | null; tiktok_profile_url: string; checkout_url: string };
+type CardImage = { id:number; card_id:string; image_path:string; alt_text:string; sort_order:number; is_active:boolean };
 
 function AdminPage() {
   const [token, setToken] = useState("");
@@ -14,6 +15,7 @@ function AdminPage() {
   const [password, setPassword] = useState("");
   const [logged, setLogged] = useState(false);
   const [cards, setCards] = useState<Card[]>([]);
+  const [extraImages, setExtraImages] = useState<CardImage[]>([]);
   const [visitors, setVisitors] = useState<VisitorChoice[]>([]);
   const [settings, setSettings] = useState<Settings>({ display_name:"Giovana Liiz", handle:"@giovanaliiz", following_count:"246", followers_count:"208 mil", likes_count:"1,6 mi", profile_image_path:null, tiktok_profile_url:"", checkout_url:"" });
   const [busy, setBusy] = useState(false);
@@ -34,6 +36,9 @@ function AdminPage() {
     const cardRows = await fetch(`${SUPABASE_URL}/rest/v1/site_cards?select=*&order=sort_order.asc`, { headers: supabaseHeaders(accessToken) });
     if (!cardRows.ok) throw new Error("Não foi possível carregar os cards.");
     setCards(await cardRows.json());
+    const imageRows = await fetch(`${SUPABASE_URL}/rest/v1/site_card_images?select=*&order=sort_order.asc`, { headers: supabaseHeaders(accessToken) });
+    if (!imageRows.ok) throw new Error("Não foi possível carregar as fotos adicionais.");
+    setExtraImages(await imageRows.json());
     const visitorRows = await fetch(`${SUPABASE_URL}/rest/v1/visitor_choices?select=id,first_name,last_name,card_id,created_at,status,request_key,approved_at&order=created_at.desc`, { headers: supabaseHeaders(accessToken) });
     if (!visitorRows.ok) throw new Error("Não foi possível carregar as escolhas recebidas.");
     setVisitors(await visitorRows.json());
@@ -140,6 +145,20 @@ function AdminPage() {
     catch(error){setStatus(error instanceof Error?error.message:"Falha no upload.");} finally{setBusy(false);}
   }
 
+  async function uploadExtraImages(cardId:string,files?:FileList|null) {
+    if(!files?.length)return;
+    setBusy(true);
+    try {
+      for (const file of Array.from(files)) {
+        const path = await upload(file, `cards/${cardId}/gallery`);
+        const inserted = await api("site_card_images", { method:"POST", headers:{Prefer:"return=representation"}, body:JSON.stringify({card_id:cardId,image_path:path,alt_text:file.name,sort_order:extraImages.filter(item=>item.card_id===cardId).length}) });
+        if (inserted?.[0]) setExtraImages(rows=>[...rows,inserted[0]]);
+      }
+      setStatus("Fotos adicionais da opção Tudo cadastradas. Uma única liberação dará acesso a todas elas.");
+    } catch(error) { setStatus(error instanceof Error?error.message:"Não foi possível cadastrar as fotos adicionais."); }
+    finally { setBusy(false); }
+  }
+
   function publicUrl(path:string|null) { return path ? `${SUPABASE_URL}/storage/v1/object/public/${MEDIA_BUCKET}/${path}` : ""; }
 
   function signOut() { localStorage.removeItem("site_admin_access_token"); setToken(""); setLogged(false); setCards([]); setStatus("Você saiu do painel."); }
@@ -179,12 +198,13 @@ function AdminPage() {
             </form>
             <section className="rounded-2xl border border-white/10 bg-white/[.035] p-5">
               <h2 className="text-xl font-semibold">Fotos e nomes dos cards</h2>
-              <p className="mt-1 text-sm text-white/50">Troque a imagem, edite o nome ou oculte uma opção.</p>
+              <p className="mt-1 text-sm text-white/50">Troque a imagem, edite o nome ou oculte uma opção. A opção Tudo aceita várias fotos e uma liberação concede acesso ao conjunto completo.</p>
               <div className="mt-5 grid gap-4 sm:grid-cols-2">
                 {cards.map(card=><article key={card.id} className="rounded-xl border border-white/10 bg-black/40 p-4">
                   {(card.image_path||card.image_url)&&<img src={card.image_path?publicUrl(card.image_path):card.image_url||""} alt={card.alt_text} className="mb-3 aspect-[4/3] w-full rounded-lg object-cover"/>}
                   <label className="block text-sm text-white/65">Nome do card<input value={card.title} onChange={e=>setCards(rows=>rows.map(c=>c.id===card.id?{...c,title:e.target.value}:c))} className="mt-2 w-full rounded-lg border border-white/15 bg-black px-3 py-2 text-white"/></label>
                   <label className="mt-3 block cursor-pointer rounded-lg border border-white/15 px-3 py-2 text-center text-sm">Enviar nova foto ou vídeo<input type="file" accept="image/*,video/mp4,video/webm" className="hidden" onChange={e=>void uploadCardImage(card.id,e.target.files?.[0])}/></label>
+                  {card.id === "Tudo" && <div className="mt-4 rounded-lg border border-emerald-400/20 bg-emerald-400/5 p-3"><p className="text-sm font-semibold text-emerald-200">Galeria da opção Tudo</p><p className="mt-1 text-xs text-white/50">{extraImages.filter(item=>item.card_id==="Tudo").length} fotos adicionais cadastradas.</p><label className="mt-3 block cursor-pointer rounded-lg border border-emerald-300/30 px-3 py-2 text-center text-sm text-emerald-100">Adicionar várias fotos<input type="file" accept="image/*" multiple className="hidden" onChange={e=>void uploadExtraImages(card.id,e.target.files)}/></label>{extraImages.filter(item=>item.card_id==="Tudo").map(item=><div key={item.id} className="mt-2 flex items-center gap-2"><img src={publicUrl(item.image_path)} alt={item.alt_text} className="h-12 w-12 rounded-md object-cover"/><span className="min-w-0 truncate text-xs text-white/60">{item.alt_text || "Foto adicional"}</span></div>)}</div>}
                   <label className="mt-3 flex items-center gap-2 text-sm text-white/65"><input type="checkbox" checked={card.is_active} onChange={e=>setCards(rows=>rows.map(c=>c.id===card.id?{...c,is_active:e.target.checked}:c))}/> Exibir no site</label>
                   <button disabled={busy} onClick={()=>void saveCard(card)} className="mt-3 w-full rounded-lg bg-white px-3 py-2 text-sm font-bold text-black">Salvar card</button>
                 </article>)}
