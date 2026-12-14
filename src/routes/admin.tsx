@@ -9,7 +9,6 @@ type VisitorChoice = { id:number; first_name:string; last_name:string; card_id:s
 type Settings = { display_name: string; handle: string; following_count: string; followers_count: string; likes_count: string; profile_image_path: string | null };
 
 function AdminPage() {
-  const [email, setEmail] = useState(ADMIN_EMAIL);
   const [token, setToken] = useState("");
   const [status, setStatus] = useState("Entre com o e-mail autorizado para receber um link de acesso.");
   const [logged, setLogged] = useState(false);
@@ -83,7 +82,6 @@ function AdminPage() {
 
   async function sendLink(event: React.FormEvent) {
     event.preventDefault();
-    if (email.trim().toLowerCase() !== ADMIN_EMAIL) { setStatus("Este e-mail não está autorizado."); return; }
     setBusy(true);
     try {
       const response = await fetch(`${SUPABASE_URL}/auth/v1/otp`, {
@@ -155,7 +153,7 @@ function AdminPage() {
             <h2 className="text-xl font-semibold">Entrar como administrador</h2>
             <p className="mt-2 text-sm text-white/55">Somente o e-mail autorizado pode acessar este painel.</p>
             <label className="mt-6 block text-sm text-white/70">E-mail autorizado</label>
-            <input type="email" value={email} onChange={e=>setEmail(e.target.value)} className="mt-2 w-full rounded-xl border border-white/15 bg-black px-4 py-3 outline-none focus:border-cyan-400" />
+            <input type="text" value="********" readOnly disabled aria-label="E-mail administrativo protegido" className="mt-2 w-full cursor-not-allowed select-none rounded-xl border border-white/15 bg-black px-4 py-3 text-white/70 opacity-100" />
             <button disabled={busy} className="mt-4 w-full rounded-xl bg-cyan-400 px-4 py-3 font-bold text-black disabled:opacity-50">{busy?"Enviando...":"Enviar link de acesso"}</button>
             <p className="mt-4 text-sm text-white/60">{status}</p>
           </form>
