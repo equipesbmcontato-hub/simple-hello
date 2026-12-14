@@ -180,3 +180,6 @@
     animation-duration: 3.5s;
   }
 }
+
+/* Oculta o selo de edição da Lovable quando a plataforma o injeta na página. */
+#lovable-badge { display: none !important; }
